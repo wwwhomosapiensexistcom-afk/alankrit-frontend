@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Orders | Alankrit Admin</title>
+  <link rel="stylesheet" href="../src/css/style.css">
+  <script type="module">
+    if(!localStorage.getItem('alankrit_admin_auth')) {
+      window.location.href = '/account.html';
+    }
+  </script>
+</head>
+<body>
+  <div class="admin-layout">
+    <aside class="admin-sidebar">
+      <h2 class="text-xl serif">Alankrit Admin</h2>
+      <nav class="admin-nav">
+        <a href="./dashboard.html">Dashboard</a>
+        <a href="./orders.html">Orders</a>
+        <a href="./content.html">Customers</a>
+        <a href="./gold-rates.html">Gold Rates</a>
+        <a href="./categories.html">Categories</a>
+        <a href="./discounts.html">Discounts</a>
+        <a href="./products.html">Products</a>
+        <a href="./settings.html">Settings</a>
+        <a href="#" onclick="localStorage.removeItem('alankrit_admin_auth'); window.location.href='/account.html'">Logout</a>
+      </nav>
+    </aside>
+    <main class="admin-content">
+      <h1 class="text-3xl mb-8">All Orders</h1>
+      <table class="w-full text-left border-collapse" style="background:var(--color-white)">
+        <thead>
+          <tr style="border-bottom:2px solid var(--color-border)">
+            <th class="p-4 font-medium">Order ID</th>
+            <th class="p-4 font-medium">Date</th>
+            <th class="p-4 font-medium">Customer</th>
+            <th class="p-4 font-medium">Type</th>
+            <th class="p-4 font-medium">Items</th>
+            <th class="p-4 font-medium">Total</th>
+            <th class="p-4 font-medium">Status</th>
+          </tr>
+        </thead>
+        <tbody id="ordersTableBody">
+          <!-- Rendered via JS -->
+        </tbody>
+      </table>
+    </main>
+  </div>
+  <script type="module">
+    import { Store } from '../src/js/store.js';
+    import { GoldEngine } from '../src/js/gold-engine.js';
+    
+    Store.init();
+
+    const orders = Store.getOrders();
+    const tbody = document.getElementById('ordersTableBody');
+
+    if (orders.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="7" class="p-4 text-center text-muted">No orders found.</td></tr>';
+    } else {
+      tbody.innerHTML = orders.map(o => `
+        <tr style="border-bottom:1px solid var(--color-border)">
+          <td class="p-4 font-medium">#${o.id}</td>
+          <td class="p-4">${new Date(o.date).toLocaleDateString()}</td>
+          <td class="p-4">
+            ${o.customerName || 'N/A'}<br>
+            <span class="text-xs text-muted">${o.customerPhone || ''}</span>
+          </td>
+          <td class="p-4">
+            <span style="padding: 2px 6px; border-radius: 4px; font-size: 0.75rem; background: ${o.guest ? '#f3e5f5' : '#e8f5e9'}; color: ${o.guest ? '#8e24aa' : '#2e7d32'};">
+              ${o.guest ? 'Guest' : 'Registered'}
+            </span>
+          </td>
+          <td class="p-4">${o.items ? o.items.length : 0} items</td>
+          <td class="p-4 font-bold">${GoldEngine.formatCurrency(o.total)}</td>
+          <td class="p-4">
+            <select class="input" style="padding:4px; max-width:120px;" onchange="updateStatus('${o.id}', this.value)">
+              <option value="Processing" ${o.status === 'Processing' ? 'selected' : ''}>Processing</option>
+              <option value="Shipped" ${o.status === 'Shipped' ? 'selected' : ''}>Shipped</option>
+              <option value="Delivered" ${o.status === 'Delivered' ? 'selected' : ''}>Delivered</option>
+            </select>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    window.updateStatus = function(id, newStatus) {
+      const ordersList = Store.getOrders();
+      const idx = ordersList.findIndex(x => x.id === id);
+      if(idx !== -1) {
+        ordersList[idx].status = newStatus;
+        localStorage.setItem('rak_orders', JSON.stringify(ordersList));
+      }
+    }
+  </script>
+</body>
+</html>

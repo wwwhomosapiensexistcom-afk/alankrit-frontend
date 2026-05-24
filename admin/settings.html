@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Settings | Alankrit Admin</title>
+  <link rel="stylesheet" href="../src/css/style.css">
+  <script type="module">
+    if(!localStorage.getItem('alankrit_admin_auth')) {
+      window.location.href = '/account.html';
+    }
+  </script>
+</head>
+<body>
+  <div class="admin-layout">
+    <aside class="admin-sidebar">
+      <h2 class="text-xl serif">Alankrit Admin</h2>
+      <nav class="admin-nav">
+        <a href="./dashboard.html">Dashboard</a>
+        <a href="./orders.html">Orders</a>
+        <a href="./content.html">Customers</a>
+        <a href="./gold-rates.html">Gold Rates</a>
+        <a href="./categories.html">Categories</a>
+        <a href="./discounts.html">Discounts</a>
+        <a href="./products.html">Products</a>
+        <a href="./settings.html">Settings</a>
+        <a href="#" onclick="localStorage.removeItem('alankrit_admin_auth'); window.location.href='/account.html'">Logout</a>
+      </nav>
+    </aside>
+    <main class="admin-content">
+      <div class="flex justify-between items-center mb-8">
+        <h1 class="text-3xl">Global Settings</h1>
+      </div>
+
+      <div style="background:var(--color-white); padding:var(--spacing-6); max-width:600px; border:1px solid var(--color-border);">
+        <form id="settingsForm" class="flex flex-col gap-4">
+          <div>
+            <label class="block text-sm mb-1 text-muted">WhatsApp Contact Number</label>
+            <input type="text" id="whatsappNumber" class="input w-full" placeholder="e.g. 919150873583">
+            <p class="text-xs text-muted mt-1">Number format: Country code + Number without spaces or + (e.g. 919150873583)</p>
+          </div>
+          <button type="submit" class="btn self-start mt-2">Save Settings</button>
+        </form>
+      </div>
+    </main>
+  </div>
+  <script type="module">
+    import { Store } from '../src/js/store.js';
+    
+    Store.init();
+
+    const settings = Store.getSettings();
+    document.getElementById('whatsappNumber').value = settings.whatsapp || '919150873583';
+
+    document.getElementById('settingsForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      Store.updateSettings({
+        whatsapp: document.getElementById('whatsappNumber').value.trim()
+      });
+      alert('Settings saved successfully!');
+    });
+  </script>
+</body>
+</html>

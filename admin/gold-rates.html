@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Manage Gold Rates | Alankrit Admin</title>
+  <link rel="stylesheet" href="../src/css/style.css">
+  <script type="module">
+    if(!localStorage.getItem('alankrit_admin_auth')) {
+      window.location.href = './login.html';
+    }
+  </script>
+</head>
+<body>
+  <div class="admin-layout">
+    <aside class="admin-sidebar">
+      <h2 class="text-xl serif">Alankrit Admin</h2>
+      <nav class="admin-nav">
+        <a href="./dashboard.html">Dashboard</a>
+        <a href="./gold-rates.html" style="color:var(--color-white)">Gold Rates</a>
+        <a href="./categories.html">Categories</a>
+        <a href="./discounts.html">Discounts</a>
+        <a href="./products.html">Products</a>
+        <a href="./settings.html">Settings</a>
+        <a href="#" onclick="localStorage.removeItem('alankrit_admin_auth'); window.location.href='./login.html'">Logout</a>
+      </nav>
+    </aside>
+    <main class="admin-content">
+      <h1 class="text-3xl mb-8">Daily Gold Rates</h1>
+      
+      <div style="max-width: 500px">
+        <form id="rateForm" class="flex flex-col gap-4">
+          <div>
+            <label class="text-sm text-muted">24K Gold Rate (₹ / Gram)</label>
+            <input type="number" id="rate24k" class="input mt-2" required step="any" style="font-size: 2rem; padding: var(--spacing-4)">
+          </div>
+          
+          <div class="mt-4">
+            <div style="background:var(--color-ivory-dark); padding:var(--spacing-4)">
+              <label class="text-xs text-muted block mb-2">9K Gold Rate (Calculated 37.5%)</label>
+              <span id="display9k" class="text-xl">₹0</span>
+            </div>
+          </div>
+
+          <button type="submit" class="btn mt-4 w-full">Update Global Rates</button>
+        </form>
+        <p class="text-xs text-muted mt-4">Last Updated: <span id="lastUpdated"></span></p>
+      </div>
+    </main>
+  </div>
+  <script type="module">
+    import { Store } from '../src/js/store.js';
+    Store.init();
+    
+    const input24k = document.getElementById('rate24k');
+    const display9k = document.getElementById('display9k');
+    const lastUpdatedLabel = document.getElementById('lastUpdated');
+
+    function loadRates() {
+      const rates = Store.getGoldRates();
+      input24k.value = rates.rate24k;
+      updateDisplays();
+      lastUpdatedLabel.textContent = new Date(rates.lastUpdated).toLocaleString();
+    }
+
+    function updateDisplays() {
+      const val24k = parseFloat(input24k.value) || 0;
+      const val9k = (val24k * 0.375).toFixed(0);
+      display9k.textContent = '₹' + val9k;
+    }
+
+    input24k.addEventListener('input', updateDisplays);
+
+    document.getElementById('rateForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const val24k = parseFloat(input24k.value);
+      
+      const newRates = {
+        rate24k: val24k,
+        rate9k: parseFloat((val24k * 0.375).toFixed(0))
+      };
+
+      try {
+        await Store.setGoldRates(newRates);
+        alert('Gold rates updated successfully on the Live Database! Entire website pricing is now synced.');
+        loadRates();
+      } catch(err) {
+        alert('Failed to update live gold rates: ' + err.message);
+      }
+    });
+
+    loadRates();
+  </script>
+</body>
+</html>

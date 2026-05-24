@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Alankrit by RAK — Solid 9K Gold Jewellery | Coimbatore</title>
+  <meta name="description" content="Solid 9K gold rings, necklaces, earrings and bracelets. BIS hallmarked, manufacturer-direct pricing. Ethically crafted in Coimbatore, India." />
+  <meta property="og:title" content="Alankrit by RAK — Solid 9K Gold Jewellery | Coimbatore" />
+  <meta property="og:description" content="Solid 9K gold rings, necklaces, earrings and bracelets. BIS hallmarked, manufacturer-direct pricing. Ethically crafted in Coimbatore, India." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://alankritbyrak.com" />
+  <meta property="og:image" content="https://alankritbyrak.com/images/og-image-placeholder.jpg" />
+  <link rel="stylesheet" href="./src/css/style.css">
+</head>
+<body>
+  <!-- Strict Flat Trust Bar -->
+  <div class="trust-bar">
+    <div class="container flex justify-between">
+      <span>100% BIS Hallmarked</span>
+      <span>Manufacturer Direct Pricing</span>
+      <span>Secure Insured Shipping</span>
+    </div>
+  </div>
+
+  <header>
+    <div class="container header-inner">
+      <a href="/" class="logo-wrap">
+        <div class="logo">ALANKRIT</div>
+        <div class="logo-sub">by RAK</div>
+      </a>
+      <nav class="nav-links">
+        <a href="/" class="active">Home</a>
+        <a href="/shop.html">Shop Collection</a>
+      </nav>
+      <div class="nav-links" style="position: relative;">
+        <a href="/account.html" id="accountLink">Account</a>
+        <div id="accountDropdown" class="glass" style="display:none; position:absolute; top:100%; right:0; padding:20px; width:180px; text-align:left; border-radius:var(--radius-sm); z-index:100;">
+          <div style="display:flex; align-items:center; gap:10px; margin-bottom:12px;">
+            <div id="accountAvatar" style="width:30px; height:30px; border-radius:50%; background:var(--color-charcoal); color:var(--color-white); display:flex; align-items:center; justify-content:center; font-weight:bold;">A</div>
+            <p id="accountGreeting" style="font-weight:600; font-size:14px; color:var(--color-charcoal);"></p>
+          </div>
+          <a href="/account.html" style="display:block; margin-bottom:8px; font-size:12px;" onclick="sessionStorage.setItem('rak_tab','orders')">My Orders</a>
+          <a href="/account.html" style="display:block; margin-bottom:8px; font-size:12px;" onclick="sessionStorage.setItem('rak_tab','wishlist')">My Wishlist</a>
+          <a href="/account.html" style="display:block; margin-bottom:12px; font-size:12px;" onclick="sessionStorage.setItem('rak_tab','details')">Account Details</a>
+          <div style="height:1px; background:var(--color-border); margin-bottom:12px;"></div>
+          <a href="#" id="logoutBtnHeader" style="display:block; color:#D32F2F; font-size:12px;">Logout</a>
+        </div>
+        <a href="/cart.html" style="margin-left:15px;" id="cartLink">Cart (<span id="cartCount">0</span>)</a>
+      </div>
+      <!-- Hamburger Button for Mobile -->
+      <button class="hamburger-btn" id="mobileMenuBtn" style="display: none;">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Mobile Fullscreen Menu Overlay -->
+  <div class="mobile-menu-overlay" id="mobileMenuOverlay">
+    <div class="mobile-menu-inner">
+      <a href="/">Home</a>
+      <a href="/shop.html">Shop Collection</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact Us</a>
+      <a href="/account.html">Account</a>
+      <a href="/cart.html">Cart</a>
+    </div>
+  </div>
+
+  <main>
+    <!-- Redesigned Dynamic Split 2-Column Hero -->
+    <section class="hero-split">
+      <div class="hero-left">
+        <span class="eyebrow">Solid 9K Gold Collection</span>
+        <h1>Quiet Luxury, <br><span class="italic">Everyday Wear.</span></h1>
+        <p>
+          Solid 9K gold jewellery, ethically crafted and transparently priced directly from the manufacturer. Because true elegance never fades.
+        </p>
+        <div class="flex gap-4">
+          <a href="/shop.html" class="btn">Shop 9K Gold</a>
+          <a href="/shop.html" class="btn btn-outline" style="border-color: white; color: white;">Explore All</a>
+        </div>
+      </div>
+      <div class="hero-right">
+        <img src="https://images.unsplash.com/photo-1599643478514-4a48404eb585?q=80&w=2500&auto=format&fit=crop" alt="Elegant Gold Jewellery" />
+      </div>
+    </section>
+
+    <!-- Refined Features Section -->
+    <section class="container my-24">
+      <div class="features-grid">
+        <div>
+          <div class="feature-icon">✦</div>
+          <h3 class="serif text-xl mb-2">Solid 9K Gold</h3>
+          <p class="text-sm text-muted">Never plated or vermeil. Built for daily wear, water-resistant, and sweat-proof.</p>
+        </div>
+        <div>
+          <div class="feature-icon">✨</div>
+          <h3 class="serif text-xl mb-2">Ethically Crafted</h3>
+          <p class="text-sm text-muted">Designed and manufactured directly in our Coimbatore studio, ensuring fair wages and impeccable quality.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Editorial Bestsellers Section -->
+    <section class="container my-24">
+      <div class="flex justify-between items-center mb-12">
+        <div>
+          <h2 class="text-3xl serif mb-2">Curated Signatures</h2>
+          <p class="text-sm text-muted">The pieces our community loves most.</p>
+        </div>
+        <a href="/shop.html" class="btn btn-outline" style="padding: var(--spacing-2) var(--spacing-6); font-size: 0.75rem;">Explore All</a>
+      </div>
+      
+      <div class="product-grid" id="bestsellerGrid">
+        <!-- populated by JS -->
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-columns">
+      <div class="logo-wrap">
+        <div class="logo" style="color: var(--color-white);">ALANKRIT</div>
+        <div class="logo-sub" style="color: rgba(255,255,255,0.5);">by RAK</div>
+      </div>
+      <div class="footer-nav">
+        <a href="/shop.html">Shop</a>
+        <a href="/about.html">About</a>
+        <a href="/contact.html">Contact Us</a>
+        <a href="/admin/login.html">Admin Portal</a>
+      </div>
+      <div class="text-right" style="font-size: 11px; letter-spacing: 0.1em; color: rgba(255,255,255,0.4);">
+        COIMBATORE, INDIA &copy; 2026
+      </div>
+    </div>
+  </footer>
+
+  <script type="module">
+    import { Store } from './src/js/store.js';
+    import { GoldEngine } from './src/js/gold-engine.js';
+    import { isCustomerLoggedIn, getStoredCustomer, logoutCustomer } from './src/js/api.js';
+    
+    // Header Logic
+    const customer = isCustomerLoggedIn() ? getStoredCustomer() : null;
+    if (customer) {
+      const drop = document.getElementById('accountDropdown');
+      const avatar = document.getElementById('accountAvatar');
+      const greet = document.getElementById('accountGreeting');
+      const link = document.getElementById('accountLink');
+      
+      avatar.textContent = customer.name.charAt(0).toUpperCase();
+      greet.textContent = `Hi, ${customer.name.split(' ')[0]}`;
+      
+      link.onclick = (e) => {
+        e.preventDefault();
+        drop.style.display = drop.style.display === 'none' ? 'block' : 'none';
+      };
+      
+      document.getElementById('logoutBtnHeader').onclick = async (e) => {
+        e.preventDefault();
+        await logoutCustomer();
+        window.location.reload();
+      };
+    }
+
+    // Initialize standard values
+    Store.init();
+
+    // Cart Count
+    const cart = Store.getCart();
+    document.getElementById('cartCount').textContent = cart.reduce((acc, curr) => acc + curr.quantity, 0);
+
+    // Populate bestsellers with editorial style
+    const products = Store.getProducts().slice(0, 4); 
+    const grid = document.getElementById('bestsellerGrid');
+    
+    if (products.length === 0) {
+      grid.innerHTML = '<p class="text-muted col-span-full">Products are currently being updated.</p>';
+    } else {
+      products.forEach(product => {
+        const pricing = GoldEngine.calculatePrice(product);
+        const goldType = product.goldType || product.type || '9K';
+        const weightGrams = product.weightGrams || product.weight || 0;
+        const category = product.category || 'Jewellery';
+        
+        const cardHTML = `
+          <a href="/product.html?id=${product.id}" class="product-card">
+            <div class="product-image-wrap">
+              <span class="badge">${goldType.toUpperCase()} Gold</span>
+              <img src="${product.images && product.images.length > 0 ? product.images[0] : (product.imageUrl || product.image || 'https://images.unsplash.com/photo-1611591437281-460bfbe1220a?auto=format&fit=crop&q=80&w=600')}" alt="${product.name}" loading="lazy">
+            </div>
+            <div class="product-info mt-4">
+              <h3>${product.name}</h3>
+              <p class="product-meta">${category} / ${weightGrams}g</p>
+              <p class="product-price">${GoldEngine.formatCurrency(pricing.finalPrice)}</p>
+            </div>
+          </a>
+        `;
+        grid.innerHTML += cardHTML;
+      });
+    }
+
+    // Mobile Menu Toggle
+    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    const mobileMenuOverlay = document.getElementById('mobileMenuOverlay');
+    if (mobileMenuBtn && mobileMenuOverlay) {
+      mobileMenuBtn.addEventListener('click', () => {
+        mobileMenuBtn.classList.toggle('active');
+        mobileMenuOverlay.classList.toggle('active');
+        document.body.style.overflow = mobileMenuOverlay.classList.contains('active') ? 'hidden' : '';
+      });
+    }
+  </script>
+</body>
+</html>

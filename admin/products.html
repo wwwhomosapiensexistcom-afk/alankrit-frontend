@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Manage Products | Alankrit Admin</title>
+  <link rel="stylesheet" href="../src/css/style.css">
+  <style>
+    .ai-media-section {
+      border: 1px solid rgba(201, 168, 76, 0.3);
+      border-radius: 8px;
+      padding: 20px;
+      background: #1a1a1a;
+      margin-top: 20px;
+    }
+    .ai-label { color: #C9A84C; font-size: 13px; font-weight: 600; letter-spacing: 1px; }
+    .ai-sub { color: #888; font-size: 12px; margin-left: 8px; }
+    .ai-upload-zone {
+      border: 1.5px dashed rgba(201,168,76,0.4);
+      border-radius: 8px;
+      padding: 40px 20px;
+      text-align: center;
+      margin-top: 16px;
+      transition: all 0.2s;
+      cursor: pointer;
+    }
+    .ai-upload-zone.drag-over { border-color: #C9A84C; background: rgba(201,168,76,0.05); }
+    .ai-upload-zone p { color: #ccc; font-size: 14px; margin-top: 12px; }
+    .ai-upload-zone small { color: #666; font-size: 11px; }
+    .progress-steps { display: flex; flex-direction: column; gap: 6px; margin: 16px 0; }
+    .step { font-size: 13px; color: #555; padding: 6px 12px; border-radius: 4px; transition: all 0.3s; }
+    .step.active { color: #C9A84C; background: rgba(201,168,76,0.1); }
+    .step.done { color: #2ECC71; }
+    .progress-bar-outer { background: #333; border-radius: 4px; height: 4px; margin-top: 12px; }
+    .progress-bar-inner { height: 4px; background: #C9A84C; border-radius: 4px; transition: width 0.8s ease; width: 0%; }
+    .results-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+    .result-item label { display: block; font-size: 11px; color: #888; letter-spacing: 1px; margin-bottom: 8px; text-transform: uppercase; }
+    .result-item img { width: 100%; border-radius: 6px; aspect-ratio: 1; object-fit: cover; }
+    .use-btn { width: 100%; margin-top: 8px; padding: 8px; background: none; border: 1px solid #C9A84C; color: #C9A84C; font-size: 11px; letter-spacing: 1px; cursor: pointer; border-radius: 4px; transition: all 0.2s; }
+    .use-btn:hover { background: #C9A84C; color: #1a1a1a; }
+    .video-results { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+    .video-item label { display: block; font-size: 11px; color: #888; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 1px; }
+    .ai-detected { margin-top: 12px; padding: 8px 12px; background: #242424; border-radius: 4px; }
+    .ai-detected small { color: #888; font-size: 11px; }
+    .btn-regenerate { width: 100%; margin-top: 16px; padding: 10px; background: none; border: 1px solid #444; color: #888; cursor: pointer; border-radius: 4px; font-size: 12px; transition: all 0.2s; }
+    .btn-regenerate:hover { border-color: #C9A84C; color: #C9A84C; }
+  </style>
+  <script type="module">
+    if(!localStorage.getItem('alankrit_admin_auth')) {
+      window.location.href = './login.html';
+    }
+  </script>
+</head>
+<body>
+  <div class="admin-layout">
+    <aside class="admin-sidebar">
+      <h2 class="text-xl serif">Alankrit Admin</h2>
+      <nav class="admin-nav">
+        <a href="./dashboard.html">Dashboard</a>
+        <a href="./gold-rates.html">Gold Rates</a>
+        <a href="./categories.html">Categories</a>
+        <a href="./discounts.html">Discounts</a>
+        <a href="./products.html" style="color:var(--color-white)">Products</a>
+        <a href="#" onclick="localStorage.removeItem('alankrit_admin_auth'); window.location.href='./login.html'">Logout</a>
+      </nav>
+    </aside>
+    <main class="admin-content">
+      <div class="flex justify-between items-center mb-8">
+        <h1 class="text-3xl">Products</h1>
+        <button id="showAddForm" class="btn">Add New Product</button>
+      </div>
+
+      <div style="background:var(--color-ivory-dark); padding:var(--spacing-4); border:1px solid var(--color-border); margin-bottom:var(--spacing-8);">
+        <h2 class="text-xl mb-2">9K Making Charge Tiers</h2>
+        <p class="text-xs text-muted mb-4">Set global making charges. Products assigned these tiers will auto-update.</p>
+        <form id="tiersForm" class="grid grid-cols-4 gap-4 items-end">
+          <div>
+            <label class="text-xs text-muted block mb-1">Tier 1 (₹)</label>
+            <input type="number" id="t9k_1" class="input" required>
+          </div>
+          <div>
+            <label class="text-xs text-muted block mb-1">Tier 2 (₹)</label>
+            <input type="number" id="t9k_2" class="input" required>
+          </div>
+          <div>
+            <label class="text-xs text-muted block mb-1">Tier 3 (₹)</label>
+            <input type="number" id="t9k_3" class="input" required>
+          </div>
+          <div>
+            <button type="submit" class="btn" style="width:100%">Save Tiers</button>
+          </div>
+        </form>
+      </div>
+      
+      <div id="productFormContainer" style="display:none; background:var(--color-ivory-dark); padding:var(--spacing-6); margin-bottom:var(--spacing-8);">
+        <h2 class="text-xl mb-4">Add Product</h2>
+        <form id="productForm" class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="text-xs text-muted block mb-1">Product Name</label>
+            <input type="text" id="p_name" class="input" required>
+          </div>
+          <div>
+            <label class="text-xs text-muted block mb-1">Category</label>
+            <select id="p_category" class="select">
+              <option value="">Select a Category --</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-xs text-muted block mb-1">Gold Type</label>
+            <select id="p_goldType" class="select" disabled>
+              <option value="9k">9K (Daily gold)</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-xs text-muted block mb-1">Weight (Grams)</label>
+            <input type="number" id="p_weight" step="0.01" class="input" required>
+          </div>
+          <div id="wrapper_tier9k">
+            <label class="text-xs text-muted block mb-1">9K Making Charge Tier</label>
+            <select id="p_tier9k" class="select">
+              <option value="tier1">Tier 1</option>
+              <option value="tier2">Tier 2</option>
+              <option value="tier3">Tier 3</option>
+            </select>
+          </div>
+          <div class="col-span-2">
+            <label class="text-xs text-muted block mb-1">Product Image (AI Generated)</label>
+            <!-- Hidden URL field set automatically after upload -->
+            <input type="hidden" id="p_image">
+            <img id="imagePreview" src="" alt="Preview" style="display:none; width:80px; height:80px; object-fit:cover; border:1px solid var(--color-border); margin-bottom: 12px;">
+            
+            <!-- AI Media Generation Section -->
+            <div class="ai-media-section">
+              <div class="ai-section-header">
+                <span class="ai-label">⚡ AI Media Generator</span>
+                <span class="ai-sub">Upload a raw phone photo — AI handles everything</span>
+              </div>
+
+              <div style="margin-top: 16px;">
+                <label class="ai-label">Custom Artistic Direction (Optional)</label>
+                <textarea id="aiCustomPrompt" class="input" placeholder="e.g. 'Place it on a dark marble surface with dramatic side lighting' or 'A lifestyle shot of a bride wearing this necklace'..." style="height: 60px; margin-top: 8px; background: #242424; border-color: #444; color: #fff;"></textarea>
+              </div>
+
+              <div class="ai-upload-zone" id="aiUploadZone">
+                <input type="file" id="aiFileInput" accept="image/*" hidden />
+                <div class="upload-prompt" id="uploadPrompt">
+                  <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#C9A84C" stroke-width="1.5" style="margin:0 auto;">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                    <polyline points="17 8 12 3 7 8"/>
+                    <line x1="12" y1="3" x2="12" y2="15"/>
+                  </svg>
+                  <p>Drop phone photo here or <span style="color:#C9A84C;cursor:pointer" onclick="document.getElementById('aiFileInput').click()">browse</span></p>
+                  <small>JPG, PNG, HEIC up to 15MB — any background, any lighting</small>
+                </div>
+              </div>
+
+              <!-- Progress state — hidden until processing starts -->
+              <div class="ai-progress" id="aiProgress" style="display:none">
+                <div class="progress-steps">
+                  <div class="step" id="step1">🔍 Analysing jewellery...</div>
+                  <div class="step" id="step2">✍️ Writing photography brief...</div>
+                  <div class="step" id="step3">🎨 Generating studio image...</div>
+                  <div class="step" id="step4">👤 Generating model image...</div>
+                  <div class="step" id="step5">🎥 Creating videos...</div>
+                  <div class="step" id="step6">✅ Done!</div>
+                </div>
+                <div class="progress-bar-outer">
+                  <div class="progress-bar-inner" id="progressBar"></div>
+                </div>
+              </div>
+
+              <!-- Results — hidden until processing complete -->
+              <div class="ai-results" id="aiResults" style="display:none">
+                <div class="results-grid">
+                  <div class="result-item">
+                    <label>Studio Image</label>
+                    <img id="studioPreview" src="" alt="Studio" />
+                    <button type="button" onclick="useAsMain('studio')" class="use-btn">Use as Main</button>
+                  </div>
+                  <div class="result-item">
+                    <label>Model Image</label>
+                    <img id="modelPreview" src="" alt="Model" />
+                    <button type="button" onclick="useAsMain('model')" class="use-btn">Use as Main</button>
+                  </div>
+                </div>
+                <div class="video-results">
+                  <div class="video-item">
+                    <label>Zoom Video</label>
+                    <video id="zoomPreview" controls muted loop style="width:100%"></video>
+                  </div>
+                  <div class="video-item">
+                    <label>Rotate Video</label>
+                    <video id="rotatePreview" controls muted loop style="width:100%"></video>
+                  </div>
+                </div>
+                <div class="ai-detected">
+                  <small id="detectionResult"></small>
+                </div>
+                <button type="button" class="btn-regenerate" onclick="regenerateMedia()">↻ Regenerate with different style</button>
+              </div>
+            </div>
+          </div>
+          <div>
+            <label class="text-xs text-muted block mb-1">Pieces Available (Stock)</label>
+            <input type="number" id="p_stock" class="input" min="0" value="0" required>
+          </div>
+          <div>
+            <label class="text-xs text-muted block mb-1">In Stock?</label>
+            <input type="checkbox" id="p_inStock" checked> Yes
+          </div>
+          <div>
+            <label class="text-xs text-muted block mb-1">Made to Order?</label>
+            <input type="checkbox" id="p_madeToOrder"> Yes
+          </div>
+          
+          <div class="col-span-2 p-4 mt-2" style="background:#fff; border:1px solid var(--color-border)">
+            <p class="text-xs text-muted">LIVE PRICE PREVIEW</p>
+            <p id="livePricePreview" class="text-2xl mt-1">₹0</p>
+          </div>
+          
+          <div class="col-span-2">
+            <button type="submit" class="btn">Save Product</button>
+            <button type="button" id="cancelBtn" class="btn btn-outline ml-2">Cancel</button>
+          </div>
+        </form>
+      </div>
+
+      <div style="overflow-x: auto;">
+        <table style="width: 100%; text-align: left; border-collapse: collapse;">
+          <thead>
+            <tr style="border-bottom: 2px solid var(--color-border);">
+              <th class="py-4 text-sm font-normal text-muted">Image</th>
+              <th class="py-4 text-sm font-normal text-muted">Name</th>
+              <th class="py-4 text-sm font-normal text-muted">Category</th>
+              <th class="py-4 text-sm font-normal text-muted">Weight</th>
+              <th class="py-4 text-sm font-normal text-muted">Stock</th>
+              <th class="py-4 text-sm font-normal text-muted">Making ₹</th>
+              <th class="py-4 text-sm font-normal text-muted text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="productsTableBody"></tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+
+  <script type="module">
+    import { Store } from '../src/js/store.js';
+    import { GoldEngine } from '../src/js/gold-engine.js';
+    Store.init();
+
+    const t9k_1 = document.getElementById('t9k_1');
+    const t9k_2 = document.getElementById('t9k_2');
+    const t9k_3 = document.getElementById('t9k_3');
+
+    function loadTiers() {
+      const tiers = Store.getTiers9k();
+      t9k_1.value = tiers.tier1;
+      t9k_2.value = tiers.tier2;
+      t9k_3.value = tiers.tier3;
+    }
+
+    document.getElementById('tiersForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const newTiers = {
+        tier1: parseFloat(t9k_1.value),
+        tier2: parseFloat(t9k_2.value),
+        tier3: parseFloat(t9k_3.value)
+      };
+      
+      try {
+        await Store.setTiers9k(newTiers);
+        alert('Global Making Charge Tiers updated on Live Database! All assigned 9K products will now reflect these numbers.');
+        updateLivePreview();
+        renderTable();
+      } catch (err) {
+        alert('Failed to update live tiers: ' + err.message);
+      }
+    });
+
+    loadTiers();
+
+    function loadCategories() {
+      const categories = Store.getCategories();
+      const p_category = document.getElementById('p_category');
+      // Reset options except the first one
+      p_category.innerHTML = '<option value="">Select a Category --</option>';
+      categories.forEach(c => {
+        const opt = document.createElement('option');
+        opt.value = c.id;  // In the DB, we want to store the relationship ID!
+        opt.textContent = c.name;
+        p_category.appendChild(opt);
+      });
+    }
+
+    loadCategories();
+
+    // --- AI Image Upload Wiring ---
+    const imagePreview = document.getElementById('imagePreview');
+    const p_imageHidden = document.getElementById('p_image');
+
+    document.addEventListener("ai-image-selected", (e) => {
+      p_imageHidden.value = e.detail.url;
+      imagePreview.src = e.detail.url;
+      imagePreview.style.display = 'block';
+    });
+
+    const AI_SERVICE_URL = "https://alankrit-ai-service-production.up.railway.app";
+    window.currentJobOutputs = null;
+
+    const zone = document.getElementById("aiUploadZone");
+    zone.addEventListener("dragover", e => { e.preventDefault(); zone.classList.add("drag-over"); });
+    zone.addEventListener("dragleave", () => zone.classList.remove("drag-over"));
+    zone.addEventListener("drop", e => {
+      e.preventDefault();
+      zone.classList.remove("drag-over");
+      const file = e.dataTransfer.files[0];
+      if (file) processWithAI(file);
+    });
+
+    document.getElementById("aiFileInput").addEventListener("change", e => {
+      if (e.target.files[0]) processWithAI(e.target.files[0]);
+    });
+
+    function setProgressStep(stepNum, percent) {
+      document.querySelectorAll(".step").forEach((s, i) => {
+        s.classList.toggle("active", i + 1 === stepNum);
+        s.classList.toggle("done", i + 1 < stepNum);
+      });
+      document.getElementById("progressBar").style.width = percent + "%";
+    }
+
+    async function processWithAI(file) {
+      document.getElementById("uploadPrompt").style.display = "none";
+      document.getElementById("aiProgress").style.display = "block";
+      document.getElementById("aiResults").style.display = "none";
+
+      const steps = [
+        { step: 1, pct: 15,  delay: 0 },
+        { step: 2, pct: 30,  delay: 2000 },
+        { step: 3, pct: 50,  delay: 5000 },
+        { step: 4, pct: 70,  delay: 12000 },
+        { step: 5, pct: 90,  delay: 20000 }
+      ];
+
+      steps.forEach(({ step, pct, delay }) => {
+        setTimeout(() => setProgressStep(step, pct), delay);
+      });
+
+      try {
+        const formData = new FormData();
+        formData.append("file", file);
+        const customPrompt = document.getElementById("aiCustomPrompt").value;
+        if (customPrompt) formData.append("customPrompt", customPrompt);
+
+        const res = await fetch(`${AI_SERVICE_URL}/process`, {
+          method: "POST",
+          body: formData
+        });
+
+        if (!res.ok) throw new Error(await res.text());
+        const data = await res.json();
+
+        setProgressStep(6, 100);
+        window.currentJobOutputs = data.outputs;
+
+        setTimeout(() => {
+          document.getElementById("aiProgress").style.display = "none";
+          showResults(data);
+        }, 800);
+
+      } catch (err) {
+        document.getElementById("aiProgress").style.display = "none";
+        document.getElementById("uploadPrompt").style.display = "block";
+        alert("AI processing failed: " + err.message + "\\n\\nMake sure the AI service is running on port 3002.");
+      }
+    }
+
+    function showResults(data) {
+      document.getElementById("studioPreview").src = data.outputs.studioImage;
+      document.getElementById("modelPreview").src = data.outputs.modelImage;
+      document.getElementById("zoomPreview").src = data.outputs.zoomVideo;
+      document.getElementById("rotatePreview").src = data.outputs.rotateVideo;
+      document.getElementById("detectionResult").textContent =
+        `Detected: ${data.analysis.style} ${data.analysis.type} in ${data.analysis.primaryColor}${data.analysis.hasGems ? ` with ${data.analysis.gemType}` : ""}`;
+      document.getElementById("aiResults").style.display = "block";
+    }
+
+    window.useAsMain = function(type) {
+      if (!window.currentJobOutputs) return;
+      const url = type === "studio" ? window.currentJobOutputs.studioImage : window.currentJobOutputs.modelImage;
+      document.dispatchEvent(new CustomEvent("ai-image-selected", { detail: { url, type } }));
+      alert(`${type === "studio" ? "Studio" : "Model"} image set as primary product image.`);
+    };
+
+    window.regenerateMedia = function() {
+      const input = document.getElementById("aiFileInput");
+      input.value = "";
+      document.getElementById("aiResults").style.display = "none";
+      document.getElementById("uploadPrompt").style.display = "block";
+    };
+
+    let editingProductId = null;
+    const formContainer = document.getElementById('productFormContainer');
+    const formTitle = formContainer.querySelector('h2');
+    
+    document.getElementById('showAddForm').addEventListener('click', () => {
+      editingProductId = null;
+      formTitle.textContent = 'Add Product';
+      document.getElementById('productForm').reset();
+      formContainer.style.display = 'block';
+      updateLivePreview();
+    });
+    
+    document.getElementById('cancelBtn').addEventListener('click', () => {
+      formContainer.style.display = 'none';
+      document.getElementById('productForm').reset();
+      editingProductId = null;
+    });
+
+    const weightInput = document.getElementById('p_weight');
+    const goldTypeInput = document.getElementById('p_goldType');
+    const tier9kInput = document.getElementById('p_tier9k');
+    const livePricePreview = document.getElementById('livePricePreview');
+    const p_name = document.getElementById('p_name');
+    const p_category = document.getElementById('p_category');
+    const p_image = document.getElementById('p_image');
+    const p_inStock = document.getElementById('p_inStock');
+    const p_madeToOrder = document.getElementById('p_madeToOrder');
+
+    function updateLivePreview() {
+      const mockProduct = {
+        goldType: '9k',
+        weightGrams: parseFloat(weightInput.value) || 0,
+        makingCharge: 0,
+        tier9k: tier9kInput.value
+      };
+      const calculation = GoldEngine.calculatePrice(mockProduct);
+      livePricePreview.textContent = GoldEngine.formatCurrency(calculation.finalPrice);
+    }
+
+    weightInput.addEventListener('input', updateLivePreview);
+    tier9kInput.addEventListener('change', updateLivePreview);
+
+    document.getElementById('productForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const productPayload = {
+        id: editingProductId ? editingProductId : 'p' + Date.now(),
+        name: p_name.value,
+        sku: editingProductId ? undefined : 'SKU-' + Date.now(),
+        category: p_category.value,
+        goldType: '9k',
+        weightGrams: parseFloat(weightInput.value),
+        makingCharge: 0,
+        tier9k: tier9kInput.value,
+        imageUrl: p_image.value,
+        images: [p_image.value],
+        inStock: p_inStock.checked,
+        madeToOrder: p_madeToOrder.checked,
+        isBestseller: false,
+        price: 0,
+        initialStock: editingProductId ? undefined : parseInt(document.getElementById('p_stock').value) || 0,
+        stockQuantity: editingProductId ? parseInt(document.getElementById('p_stock').value) || 0 : undefined
+      };
+      
+      try {
+        if (editingProductId) {
+          await Store.updateProduct(productPayload);
+          alert('Product updated successfully on the Live Server!');
+        } else {
+          await Store.addProduct(productPayload);
+          alert('Product added successfully to the Live Server!');
+        }
+        
+        renderTable();
+        formContainer.style.display = 'none';
+        e.target.reset();
+        editingProductId = null;
+        updateLivePreview();
+      } catch (err) {
+        alert('Failed to save product: ' + err.message);
+      }
+    });
+
+    function renderTable() {
+      const products = Store.getProducts();
+      const tbody = document.getElementById('productsTableBody');
+      tbody.innerHTML = '';
+      products.forEach(p => {
+        const tr = document.createElement('tr');
+        tr.style.borderBottom = '1px solid var(--color-border)';
+        const chargeDisplay = p.tier9k ? `Global (${p.tier9k.toUpperCase()})` : 'No Tier Assigned';
+        const stockQty = p.stockQuantity ?? 0;
+        const stockColor = stockQty === 0 ? '#c00' : stockQty <= 3 ? '#f90' : '#060';
+        const stockLabel = stockQty === 0 ? '❌ Out' : stockQty <= 3 ? `⚠️ ${stockQty} left` : `✅ ${stockQty}`;
+        tr.innerHTML = `
+          <td class="py-4"><img src="${(p.images && p.images[0]) || p.imageUrl || ''}" alt="${p.name}" style="width:40px; height:40px; object-fit:cover;"></td>
+          <td class="py-4 text-sm">${p.name}</td>
+          <td class="py-4 text-sm uppercase text-xs">${p.category || '—'}</td>
+          <td class="py-4 text-sm">${p.weightGrams}g</td>
+          <td class="py-4 text-sm" style="color:${stockColor}; font-weight:600">${stockLabel}</td>
+          <td class="py-4 text-sm">${chargeDisplay}</td>
+          <td class="py-4 text-right">
+            <button onclick="window.editProduct('${p.id}')" class="text-xs text-muted" style="border:1px solid #ccc; padding:2px 8px; background:none; cursor:pointer;" onmouseover="this.style.color='#000'" onmouseout="this.style.color='var(--color-charcoal-light)'">Edit</button>
+            <button onclick="window.deleteProduct('${p.id}')" class="text-xs text-muted" style="border:1px solid #ccc; padding:2px 8px; background:none; cursor:pointer; margin-left:4px;" onmouseover="this.style.color='#900'" onmouseout="this.style.color='var(--color-charcoal-light)'">Del</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    renderTable();
+
+    window.editProduct = function(id) {
+      const product = Store.getProductById(id);
+      if(!product) return;
+      
+      editingProductId = product.id;
+      formTitle.textContent = 'Edit Product';
+      
+      p_name.value = product.name;
+      p_category.value = product.categoryId || '';
+      goldTypeInput.value = '9k';
+      weightInput.value = product.weightGrams;
+      if (product.tier9k) tier9kInput.value = product.tier9k;
+      p_image.value = (product.images && product.images[0]) || product.imageUrl || '';
+      p_inStock.checked = product.inStock !== false;
+      p_madeToOrder.checked = !!product.madeToOrder;
+      document.getElementById('p_stock').value = product.stockQuantity ?? 0;
+      
+      // Show existing image preview
+      const preview = document.getElementById('imagePreview');
+      if (p_image.value) {
+        preview.src = p_image.value;
+        preview.style.display = 'block';
+      } else {
+        preview.style.display = 'none';
+      }
+      
+      formContainer.style.display = 'block';
+      updateLivePreview();
+      
+      // Auto scroll to form
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    window.deleteProduct = async function(id) {
+      if(confirm('Are you sure you want to delete this product?')) {
+        try {
+          await Store.deleteProduct(id);
+          renderTable();
+        } catch (err) {
+          alert('Failed to delete: ' + err.message);
+        }
+      }
+    };
+  </script>
+</body>
+</html>

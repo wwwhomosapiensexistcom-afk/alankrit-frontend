@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Order Confirmed — Alankrit by RAK</title>
+  <meta name="description" content="Thank you for your order. Your order is confirmed and is being processed." />
+  <link rel="stylesheet" href="./src/css/style.css">
+  <style>
+    .success-container {
+      min-height: 60vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: var(--spacing-16) var(--spacing-8);
+      max-width: 600px;
+      margin: 0 auto;
+    }
+    .checkmark-svg {
+      width: 48px;
+      height: 48px;
+      margin-bottom: var(--spacing-6);
+    }
+    .order-heading {
+      font-family: var(--font-serif);
+      font-size: 40px;
+      font-style: italic;
+      font-weight: 300;
+      color: var(--color-charcoal);
+      margin-bottom: var(--spacing-4);
+    }
+    .order-info-line {
+      font-family: var(--font-sans);
+      font-size: 13px;
+      color: var(--color-charcoal-light);
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      margin-bottom: var(--spacing-2);
+    }
+    .cta-stack {
+      display: flex;
+      flex-direction: column;
+      gap: var(--spacing-4);
+      width: 100%;
+      max-width: 320px;
+      margin-top: var(--spacing-8);
+    }
+    @media (max-width: 768px) {
+      .order-heading {
+        font-size: 32px !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Strict Flat Trust Bar -->
+  <div class="trust-bar">
+    <div class="container flex justify-between">
+      <span>100% BIS Hallmarked</span>
+      <span>Manufacturer Direct Pricing</span>
+      <span>Secure Insured Shipping</span>
+    </div>
+  </div>
+
+  <header>
+    <div class="container header-inner">
+      <a href="/" class="logo-wrap">
+        <div class="logo">ALANKRIT</div>
+        <div class="logo-sub">by RAK</div>
+      </a>
+      <nav class="nav-links">
+        <a href="/">Home</a>
+        <a href="/shop.html">Shop Collection</a>
+      </nav>
+      <div class="nav-links" style="position: relative;">
+        <a href="/account.html" id="accountLink">Account</a>
+        <div id="accountDropdown" class="glass" style="display:none; position:absolute; top:100%; right:0; padding:20px; width:180px; text-align:left; border-radius:var(--radius-sm); z-index:100;">
+          <div style="display:flex; align-items:center; gap:10px; margin-bottom:12px;">
+            <div id="accountAvatar" style="width:30px; height:30px; border-radius:50%; background:var(--color-charcoal); color:white; display:flex; align-items:center; justify-content:center; font-weight:bold;">A</div>
+            <p id="accountGreeting" style="font-weight:600; font-size:14px; color:var(--color-charcoal);"></p>
+          </div>
+          <a href="/account.html" style="display:block; margin-bottom:8px; font-size:12px;" onclick="sessionStorage.setItem('rak_tab','orders')">My Orders</a>
+          <a href="/account.html" style="display:block; margin-bottom:8px; font-size:12px;" onclick="sessionStorage.setItem('rak_tab','wishlist')">My Wishlist</a>
+          <a href="/account.html" style="display:block; margin-bottom:12px; font-size:12px;" onclick="sessionStorage.setItem('rak_tab','details')">Account Details</a>
+          <div style="height:1px; background:var(--color-border); margin-bottom:12px;"></div>
+          <a href="#" id="logoutBtnHeader" style="display:block; color:#D32F2F; font-size:12px;">Logout</a>
+        </div>
+        <a href="/cart.html" style="margin-left:15px;" id="cartLink">Cart (<span id="cartCount">0</span>)</a>
+      </div>
+      <!-- Hamburger Button for Mobile -->
+      <button class="hamburger-btn" id="mobileMenuBtn" style="display: none;">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Mobile Fullscreen Menu Overlay -->
+  <div class="mobile-menu-overlay" id="mobileMenuOverlay">
+    <div class="mobile-menu-inner">
+      <a href="/">Home</a>
+      <a href="/shop.html">Shop Collection</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact Us</a>
+      <a href="/account.html">Account</a>
+      <a href="/cart.html">Cart</a>
+    </div>
+  </div>
+
+  <main class="container my-16">
+    <div class="success-container">
+      <!-- Thin Black Stroke SVG Checkmark -->
+      <svg class="checkmark-svg" viewBox="0 0 52 52" style="fill: none; stroke: var(--color-charcoal); stroke-width: 1.5; stroke-miterlimit: 10;">
+        <circle cx="26" cy="26" r="25" style="stroke: var(--color-charcoal); stroke-width: 1.5; fill: none;" />
+        <path d="M14.1 27.2l7.1 7.2 16.7-16.8" style="stroke: var(--color-charcoal); stroke-width: 1.5; fill: none; stroke-linecap: round; stroke-linejoin: round;" />
+      </svg>
+      
+      <h1 class="order-heading">Order Confirmed.</h1>
+      
+      <div id="orderNumber" class="order-info-line">Order #ARK-XXXXX</div>
+      <div class="order-info-line" style="color: var(--color-charcoal-light);">Estimated delivery: 5–7 business days</div>
+      
+      <div class="cta-stack">
+        <a href="/shop.html" class="btn w-full">Continue Shopping</a>
+        <a href="/account.html" class="btn btn-outline w-full" onclick="sessionStorage.setItem('rak_tab','orders')">View My Orders</a>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container footer-columns">
+      <div class="logo-wrap">
+        <div class="logo" style="color: var(--color-white);">ALANKRIT</div>
+        <div class="logo-sub" style="color: rgba(255,255,255,0.5);">by RAK</div>
+      </div>
+      <div class="footer-nav">
+        <a href="/shop.html">Shop</a>
+        <a href="/about.html">About</a>
+        <a href="/contact.html">Contact Us</a>
+        <a href="/admin/login.html">Admin Portal</a>
+      </div>
+      <div class="text-right" style="font-size: 11px; letter-spacing: 0.1em; color: rgba(255,255,255,0.4);">
+        COIMBATORE, INDIA &copy; 2026
+      </div>
+    </div>
+  </footer>
+
+  <script type="module">
+    import { Store } from './src/js/store.js';
+    import { isCustomerLoggedIn, getStoredCustomer, logoutCustomer } from './src/js/api.js';
+
+    // Header Logic
+    const customer = isCustomerLoggedIn() ? getStoredCustomer() : null;
+    if (customer) {
+      const drop = document.getElementById('accountDropdown');
+      const avatar = document.getElementById('accountAvatar');
+      const greet = document.getElementById('accountGreeting');
+      const link = document.getElementById('accountLink');
+      
+      avatar.textContent = customer.name.charAt(0).toUpperCase();
+      greet.textContent = `Hi, ${customer.name.split(' ')[0]}`;
+      
+      link.onclick = (e) => {
+        e.preventDefault();
+        drop.style.display = drop.style.display === 'none' ? 'block' : 'none';
+      };
+      
+      document.getElementById('logoutBtnHeader').onclick = async (e) => {
+        e.preventDefault();
+        await logoutCustomer();
+        window.location.reload();
+      };
+    }
+
+    Store.init();
+
+    const cart = Store.getCart();
+    document.getElementById('cartCount').textContent = cart.reduce((acc, curr) => acc + curr.quantity, 0);
+
+    // Mobile Menu Toggle
+    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    const mobileMenuOverlay = document.getElementById('mobileMenuOverlay');
+    if (mobileMenuBtn && mobileMenuOverlay) {
+      mobileMenuBtn.addEventListener('click', () => {
+        mobileMenuBtn.classList.toggle('active');
+        mobileMenuOverlay.classList.toggle('active');
+        document.body.style.overflow = mobileMenuOverlay.classList.contains('active') ? 'hidden' : '';
+      });
+    }
+
+    // Dynamic Order Id logic
+    const params = new URLSearchParams(window.location.search);
+    let orderId = params.get('orderId') || params.get('id') || params.get('paymentId');
+    if (!orderId) {
+      // Generate clean dynamic random code
+      orderId = 'ARK-' + Math.random().toString(36).substring(2, 7).toUpperCase();
+    } else {
+      // Ensure prefix
+      if (!orderId.startsWith('ARK-')) {
+        orderId = orderId.substring(0, 8).toUpperCase();
+      }
+    }
+    
+    // Set formatted text
+    const orderNoEl = document.getElementById('orderNumber');
+    if (orderNoEl) {
+      orderNoEl.textContent = `Order #${orderId}`;
+    }
+  </script>
+</body>
+</html>

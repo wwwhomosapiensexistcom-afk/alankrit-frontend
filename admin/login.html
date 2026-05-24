@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Admin Login | Alankrit</title>
+  <link rel="stylesheet" href="../src/css/style.css">
+  <style>
+    .login-container {
+      max-width: 400px;
+      margin: 100px auto;
+      padding: var(--spacing-8);
+      background: var(--color-white);
+      border: 1px solid var(--color-border);
+      text-align: center;
+    }
+  </style>
+</head>
+<body class="bg-ivory text-charcoal">
+  <div class="login-container">
+    <h1 class="text-2xl mb-4">Admin Access</h1>
+    <p class="text-sm text-muted mb-8">Enter your credentials</p>
+    <form id="loginForm" class="flex flex-col gap-4">
+      <input type="password" id="password" class="input" placeholder="Password (admin)" required>
+      <button type="submit" class="btn">Login</button>
+    </form>
+  </div>
+  <script type="module">
+    import { BASE_URL } from '../src/js/api.js';
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const pwd = document.getElementById('password').value;
+      
+      try {
+        const res = await fetch(`${BASE_URL}/auth/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: 'admin@alankrit.com', password: pwd })
+        });
+        
+        const data = await res.json();
+        
+        if(data.success && data.token) {
+          localStorage.setItem('alankrit_admin_auth', data.token);
+          window.location.href = './dashboard.html';
+        } else {
+          alert(data.error || 'Invalid credentials');
+        }
+      } catch (err) {
+        alert('Failed to connect to authentication server');
+      }
+    });
+  </script>
+</body>
+</html>

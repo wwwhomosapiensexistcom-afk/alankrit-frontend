@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Page Not Found — Alankrit by RAK</title>
+  <meta name="description" content="This page doesn't exist." />
+  <link rel="stylesheet" href="./src/css/style.css">
+  <style>
+    .notfound-wrap {
+      min-height: 100vh;
+      background: var(--color-charcoal);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: var(--spacing-8);
+      color: var(--color-white);
+    }
+    .notfound-code {
+      font-family: var(--font-serif);
+      font-size: 120px;
+      font-style: italic;
+      line-height: 1;
+      margin-bottom: var(--spacing-4);
+      font-weight: 300;
+      color: var(--color-white);
+    }
+    .notfound-message {
+      font-family: var(--font-sans);
+      font-size: 13px;
+      color: var(--color-charcoal-light);
+      margin-bottom: var(--spacing-8);
+      letter-spacing: 0.04em;
+    }
+    @media (max-width: 768px) {
+      .notfound-code {
+        font-size: 80px;
+      }
+    }
+  </style>
+</head>
+<body style="background: var(--color-charcoal);">
+  <div class="notfound-wrap">
+    <div class="notfound-code">404</div>
+    <div class="notfound-message">This page doesn't exist.</div>
+    <a href="/index.html" class="btn btn-outline" style="border-color: var(--color-white); color: var(--color-white);">Back to Home</a>
+  </div>
+</body>
+</html>

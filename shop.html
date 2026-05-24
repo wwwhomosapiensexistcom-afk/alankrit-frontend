@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shop 9K Gold Jewellery — Alankrit by RAK</title>
+  <meta name="description" content="Browse our full collection of solid 9K gold pieces. Daily wear jewellery, transparently priced directly from our Coimbatore studio." />
+  <meta property="og:title" content="Shop 9K Gold Jewellery — Alankrit by RAK" />
+  <meta property="og:description" content="Browse our full collection of solid 9K gold pieces. Daily wear jewellery, transparently priced directly from our Coimbatore studio." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://alankritbyrak.com/shop.html" />
+  <meta property="og:image" content="https://alankritbyrak.com/images/og-image-placeholder.jpg" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="stylesheet" href="./src/css/style.css">
+</head>
+<body>
+  <!-- Strict Flat Trust Bar -->
+  <div class="trust-bar">
+    <div class="container flex justify-between">
+      <span>100% BIS Hallmarked</span>
+      <span>Manufacturer Direct Pricing</span>
+      <span>Secure Insured Shipping</span>
+    </div>
+  </div>
+
+  <header>
+    <div class="container header-inner">
+      <a href="/" class="logo-wrap">
+        <div class="logo">ALANKRIT</div>
+        <div class="logo-sub">by RAK</div>
+      </a>
+      <nav class="nav-links">
+        <a href="/">Home</a>
+        <a href="/shop.html" class="active">Shop Collection</a>
+      </nav>
+      <div class="nav-links" style="position: relative;">
+        <a href="/account.html" id="accountLink">Account</a>
+        <div id="accountDropdown" class="glass" style="display:none; position:absolute; top:100%; right:0; padding:20px; width:180px; text-align:left; border-radius:var(--radius-sm); z-index:100;">
+          <div style="display:flex; align-items:center; gap:10px; margin-bottom:12px;">
+            <div id="accountAvatar" style="width:30px; height:30px; border-radius:50%; background:var(--color-charcoal); color:white; display:flex; align-items:center; justify-content:center; font-weight:bold;">A</div>
+            <p id="accountGreeting" style="font-weight:600; font-size:14px; color:var(--color-charcoal);"></p>
+          </div>
+          <a href="/account.html" style="display:block; margin-bottom:8px; font-size:12px;" onclick="sessionStorage.setItem('rak_tab','orders')">My Orders</a>
+          <a href="/account.html" style="display:block; margin-bottom:8px; font-size:12px;" onclick="sessionStorage.setItem('rak_tab','wishlist')">My Wishlist</a>
+          <a href="/account.html" style="display:block; margin-bottom:12px; font-size:12px;" onclick="sessionStorage.setItem('rak_tab','details')">Account Details</a>
+          <div style="height:1px; background:var(--color-border); margin-bottom:12px;"></div>
+          <a href="#" id="logoutBtnHeader" style="display:block; color:#D32F2F; font-size:12px;">Logout</a>
+        </div>
+        <a href="/cart.html" style="margin-left:15px;" id="cartLink">Cart (<span id="cartCount">0</span>)</a>
+      </div>
+      <!-- Hamburger Button for Mobile -->
+      <button class="hamburger-btn" id="mobileMenuBtn" style="display: none;">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Mobile Fullscreen Menu Overlay -->
+  <div class="mobile-menu-overlay" id="mobileMenuOverlay">
+    <div class="mobile-menu-inner">
+      <a href="/">Home</a>
+      <a href="/shop.html">Shop Collection</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact Us</a>
+      <a href="/account.html">Account</a>
+      <a href="/cart.html">Cart</a>
+    </div>
+  </div>
+
+  <main class="container my-16">
+    <div class="flex justify-between items-end mb-12">
+      <div>
+        <h1 class="text-4xl serif mb-2">Our Collection</h1>
+        <p class="text-sm text-muted">Solid 9K gold pieces, crafted for everyday wear.</p>
+      </div>
+    </div>
+    
+    <div class="flex gap-12 flex-col md:flex-row">
+      <aside style="width: 240px; flex-shrink: 0;">
+        <div class="glass" style="padding:var(--spacing-6); border-radius:var(--radius-md); position:sticky; top:120px;">
+          <h3 class="text-xs uppercase tracking-widest mb-6 font-medium">Refine By</h3>
+          <div class="mb-6" id="categoryFilterContainer">
+            <p class="text-sm serif text-charcoal mb-3" style="font-weight: 500; font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em;">Category</p>
+            <!-- Dynamic checkboxes injected here -->
+          </div>
+          <div class="mb-4">
+            <p class="text-sm serif text-charcoal mb-3" style="font-weight: 500; font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em;">Gold Purity</p>
+            <label class="block text-sm mb-2 text-muted flex items-center gap-2"><input type="checkbox" class="purity-filter" value="9k"> 9K Solid Gold</label>
+            <label class="block text-sm mb-2 text-muted flex items-center gap-2"><input type="checkbox" class="purity-filter" value="14k"> 14K Solid Gold</label>
+            <label class="block text-sm mb-2 text-muted flex items-center gap-2"><input type="checkbox" class="purity-filter" value="18k"> 18K Solid Gold</label>
+          </div>
+        </div>
+      </aside>
+      
+      <div class="flex-1">
+        <div class="product-grid" id="shopGrid"></div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container footer-columns">
+      <div class="logo-wrap">
+        <div class="logo" style="color: var(--color-white);">ALANKRIT</div>
+        <div class="logo-sub" style="color: rgba(255,255,255,0.5);">by RAK</div>
+      </div>
+      <div class="footer-nav">
+        <a href="/shop.html">Shop</a>
+        <a href="/about.html">About</a>
+        <a href="/contact.html">Contact Us</a>
+        <a href="/admin/login.html">Admin Portal</a>
+      </div>
+      <div class="text-right" style="font-size: 11px; letter-spacing: 0.1em; color: rgba(255,255,255,0.4);">
+        COIMBATORE, INDIA &copy; 2026
+      </div>
+    </div>
+  </footer>
+
+  <style>
+    input[type="checkbox"] {
+      accent-color: var(--color-charcoal);
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+    }
+  </style>
+
+  <script type="module">
+    import { Store } from './src/js/store.js';
+    import { GoldEngine } from './src/js/gold-engine.js';
+    import { isCustomerLoggedIn, getStoredCustomer, logoutCustomer } from './src/js/api.js';
+
+    // Header Logic
+    const customer = isCustomerLoggedIn() ? getStoredCustomer() : null;
+    if (customer) {
+      const drop = document.getElementById('accountDropdown');
+      const avatar = document.getElementById('accountAvatar');
+      const greet = document.getElementById('accountGreeting');
+      const link = document.getElementById('accountLink');
+      
+      avatar.textContent = customer.name.charAt(0).toUpperCase();
+      greet.textContent = `Hi, ${customer.name.split(' ')[0]}`;
+      
+      link.onclick = (e) => {
+        e.preventDefault();
+        drop.style.display = drop.style.display === 'none' ? 'block' : 'none';
+      };
+      
+      document.getElementById('logoutBtnHeader').onclick = async (e) => {
+        e.preventDefault();
+        await logoutCustomer();
+        window.location.reload();
+      };
+    }
+
+    Store.init();
+
+    const cart = Store.getCart();
+    document.getElementById('cartCount').textContent = cart.reduce((acc, curr) => acc + curr.quantity, 0);
+
+    const grid = document.getElementById('shopGrid');
+
+    function renderProducts(products) {
+      grid.innerHTML = '';
+      if(products.length === 0) {
+        grid.innerHTML = '<p class="text-muted col-span-full py-12 text-center border" style="border-radius:var(--radius-md); border-color:var(--color-border)">No pieces match your selection.</p>';
+        return;
+      }
+      products.forEach(product => {
+        const pricing = GoldEngine.calculatePrice(product);
+        const isOutOfStock = product.stockQuantity === 0 && !product.madeToOrder;
+        
+        const fallbackImg = 'https://images.unsplash.com/photo-1611591437281-460bfbe1220a?auto=format&fit=crop&q=80&w=600';
+        const imgSrc = product.images && product.images.length > 0 ? product.images[0] : (product.imageUrl || product.image || fallbackImg);
+        const goldType = product.goldType || product.type || '9K';
+        const weightGrams = product.weightGrams || product.weight || 0;
+        const category = product.category || 'Jewellery';
+
+        const cardHTML = `
+          <a href="/product.html?id=${product.id}" class="product-card" style="${isOutOfStock ? 'opacity:0.65; pointer-events:none;' : ''}">
+            <div class="product-image-wrap">
+              <span class="badge uppercase">${goldType.toUpperCase()} Gold</span>
+              ${isOutOfStock ? `<div style="position:absolute;inset:0;background:rgba(255,255,255,0.65);display:flex;align-items:center;justify-content:center;z-index:20;"><span style="color:var(--color-white);font-size:10px;letter-spacing:0.15em;font-weight:600;background:var(--color-charcoal);padding:6px 14px;border-radius:0px;">OUT OF STOCK</span></div>` : ''}
+              <img src="${imgSrc}" alt="${product.name}" loading="lazy">
+            </div>
+            <div class="product-info mt-4">
+              <h3>${product.name}</h3>
+              <p class="product-meta">${category} / ${weightGrams}g</p>
+              <p class="product-price">
+                ${isOutOfStock ? '<span style="color:var(--color-charcoal-light); font-size: 14px;">Out of Stock</span>' : GoldEngine.formatCurrency(pricing.finalPrice)}
+              </p>
+            </div>
+          </a>
+        `;
+        grid.innerHTML += cardHTML;
+      });
+    }
+
+    let allProducts = Store.getProducts();
+    renderProducts(allProducts);
+
+    function buildFilters() {
+      const categoryContainer = document.getElementById('categoryFilterContainer');
+      const categories = Store.getCategories();
+      const title = categoryContainer.querySelector('p');
+      categoryContainer.innerHTML = '';
+      if (title) categoryContainer.appendChild(title);
+      
+      categories.forEach(c => {
+        const label = document.createElement('label');
+        label.className = 'block text-sm mb-2 text-muted flex items-center gap-2';
+        label.innerHTML = `<input type="checkbox" class="category-filter" value="${c.name}"> ${c.name}`;
+        categoryContainer.appendChild(label);
+      });
+
+      document.querySelectorAll('.category-filter').forEach(f => f.addEventListener('change', applyFilters));
+      document.querySelectorAll('.purity-filter').forEach(f => f.addEventListener('change', applyFilters));
+    }
+
+    function applyFilters() {
+      const activeCats = Array.from(document.querySelectorAll('.category-filter')).filter(c => c.checked).map(c => c.value);
+      const activePur = Array.from(document.querySelectorAll('.purity-filter')).filter(c => c.checked).map(c => c.value);
+      
+      const filtered = allProducts.filter(p => {
+        const catMatch = activeCats.length === 0 || activeCats.includes(p.category);
+        const purMatch = activePur.length === 0 || activePur.includes((p.goldType || '').toLowerCase());
+        return catMatch && purMatch;
+      });
+      renderProducts(filtered);
+    }
+
+    buildFilters();
+
+    Store.syncLive(() => {
+      allProducts = Store.getProducts();
+      renderProducts(allProducts);
+      buildFilters();
+    });
+
+    // Mobile Menu Toggle
+    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    const mobileMenuOverlay = document.getElementById('mobileMenuOverlay');
+    if (mobileMenuBtn && mobileMenuOverlay) {
+      mobileMenuBtn.addEventListener('click', () => {
+        mobileMenuBtn.classList.toggle('active');
+        mobileMenuOverlay.classList.toggle('active');
+        document.body.style.overflow = mobileMenuOverlay.classList.contains('active') ? 'hidden' : '';
+      });
+    }
+  </script>
+</body>
+</html>

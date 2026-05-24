@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Manage Discounts | Alankrit Admin</title>
+  <link rel="stylesheet" href="../src/css/style.css">
+  <script type="module">
+    if(!localStorage.getItem('alankrit_admin_auth')) {
+      window.location.href = './login.html';
+    }
+  </script>
+</head>
+<body>
+  <div class="admin-layout">
+    <aside class="admin-sidebar">
+      <h2 class="text-xl serif">Alankrit Admin</h2>
+      <nav class="admin-nav">
+        <a href="./dashboard.html">Dashboard</a>
+        <a href="./gold-rates.html">Gold Rates</a>
+        <a href="./categories.html">Categories</a>
+        <a href="./discounts.html" style="color:var(--color-white)">Discounts</a>
+        <a href="./products.html">Products</a>
+        <a href="./settings.html">Settings</a>
+        <a href="#" onclick="localStorage.removeItem('alankrit_admin_auth'); window.location.href='./login.html'">Logout</a>
+      </nav>
+    </aside>
+    <main class="admin-content">
+      <div class="flex justify-between items-center mb-8">
+        <h1 class="text-3xl">Discounts & Offers</h1>
+        <button id="showAddForm" class="btn">+ New Discount</button>
+      </div>
+
+      <!-- Active offers summary -->
+      <div id="activeBanner" style="display:none; background:#e8f5e9; border:1px solid #a5d6a7; padding:12px 16px; margin-bottom:24px; font-size:0.85rem; color:#2e7d32;">
+        <strong id="activeBannerText"></strong>
+      </div>
+
+      <!-- Create / Edit Form -->
+      <div id="discountFormContainer" style="display:none; background:var(--color-ivory-dark); padding:var(--spacing-6); margin-bottom:var(--spacing-8); border:1px solid var(--color-border);">
+        <h2 class="text-xl mb-6" id="formTitle">New Discount</h2>
+        <form id="discountForm" class="grid grid-cols-2 gap-4">
+
+          <div>
+            <label class="text-xs text-muted block mb-1">Discount Type</label>
+            <select id="d_type" class="select">
+              <option value="SITEWIDE">🌐 Sitewide (auto-applies to all products)</option>
+              <option value="CATEGORY">🏷️ Category (auto-applies to a category)</option>
+              <option value="COUPON">🎟️ Coupon Code (customer enters at checkout)</option>
+            </select>
+          </div>
+
+          <div id="d_categoryWrapper" style="display:none;">
+            <label class="text-xs text-muted block mb-1">Apply to Category</label>
+            <select id="d_category" class="select">
+              <option value="">Select Category...</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="text-xs text-muted block mb-1">Internal Code / Coupon Code</label>
+            <input type="text" id="d_code" class="input" placeholder="e.g. DIWALI10 or SAVE500" style="text-transform:uppercase;" required>
+            <p class="text-xs text-muted mt-1">For Coupon type: this is what customers type. For others: just a unique name.</p>
+          </div>
+
+          <div>
+            <label class="text-xs text-muted block mb-1">Display Label</label>
+            <input type="text" id="d_label" class="input" placeholder="e.g. Diwali Sale — 10% Off" required>
+          </div>
+
+          <div>
+            <label class="text-xs text-muted block mb-1">Discount Kind</label>
+            <select id="d_kind" class="select">
+              <option value="PERCENT">% Percent Off</option>
+              <option value="FLAT">₹ Flat Amount Off</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="text-xs text-muted block mb-1" id="d_valueLabel">Value (%)</label>
+            <input type="number" id="d_value" class="input" min="0.01" step="0.01" placeholder="e.g. 10" required>
+          </div>
+
+          <div>
+            <label class="text-xs text-muted block mb-1">Expiry Date (optional)</label>
+            <input type="datetime-local" id="d_expiry" class="input">
+          </div>
+
+          <div style="display:flex; align-items:center; gap:10px; padding-top:24px;">
+            <input type="checkbox" id="d_active" checked>
+            <label for="d_active" class="text-sm">Active (visible immediately)</label>
+          </div>
+
+          <div class="col-span-2">
+            <button type="submit" class="btn">Save Discount</button>
+            <button type="button" id="cancelBtn" class="btn btn-outline ml-2">Cancel</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Table -->
+      <div style="overflow-x: auto;">
+        <table style="width: 100%; text-align: left; border-collapse: collapse;">
+          <thead>
+            <tr style="border-bottom: 2px solid var(--color-border);">
+              <th class="py-4 text-sm font-normal text-muted">Label</th>
+              <th class="py-4 text-sm font-normal text-muted">Type</th>
+              <th class="py-4 text-sm font-normal text-muted">Code</th>
+              <th class="py-4 text-sm font-normal text-muted">Value</th>
+              <th class="py-4 text-sm font-normal text-muted">Expires</th>
+              <th class="py-4 text-sm font-normal text-muted">Status</th>
+              <th class="py-4 text-sm font-normal text-muted text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="discountsTableBody"></tbody>
+        </table>
+        <p id="emptyMsg" class="text-muted text-sm mt-4" style="display:none">No discounts yet. Create your first one!</p>
+      </div>
+    </main>
+  </div>
+
+  <script type="module">
+    import { Store } from '../src/js/store.js';
+    Store.init();
+
+    let editingId = null;
+
+    // Populate category dropdown
+    const categories = Store.getCategories();
+    const catSelect = document.getElementById('d_category');
+    categories.forEach(c => {
+      const opt = document.createElement('option');
+      opt.value = c.id;
+      opt.textContent = c.name;
+      catSelect.appendChild(opt);
+    });
+
+    // Type change — show/hide category select
+    document.getElementById('d_type').addEventListener('change', (e) => {
+      document.getElementById('d_categoryWrapper').style.display = e.target.value === 'CATEGORY' ? 'block' : 'none';
+    });
+
+    // Kind change — update value label
+    document.getElementById('d_kind').addEventListener('change', (e) => {
+      document.getElementById('d_valueLabel').textContent = e.target.value === 'PERCENT' ? 'Value (%)' : 'Value (₹ flat off)';
+    });
+
+    // Show form
+    document.getElementById('showAddForm').addEventListener('click', () => {
+      editingId = null;
+      document.getElementById('formTitle').textContent = 'New Discount';
+      document.getElementById('discountForm').reset();
+      document.getElementById('d_categoryWrapper').style.display = 'none';
+      document.getElementById('discountFormContainer').style.display = 'block';
+    });
+
+    document.getElementById('cancelBtn').addEventListener('click', () => {
+      document.getElementById('discountFormContainer').style.display = 'none';
+      editingId = null;
+    });
+
+    // Submit
+    document.getElementById('discountForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const type = document.getElementById('d_type').value;
+      const payload = {
+        code: document.getElementById('d_code').value.toUpperCase().trim(),
+        label: document.getElementById('d_label').value,
+        type,
+        discountKind: document.getElementById('d_kind').value,
+        value: parseFloat(document.getElementById('d_value').value),
+        categoryId: type === 'CATEGORY' ? document.getElementById('d_category').value : null,
+        isActive: document.getElementById('d_active').checked,
+        expiresAt: document.getElementById('d_expiry').value || null
+      };
+
+      try {
+        if (editingId) {
+          await Store.updateDiscount(editingId, payload);
+          alert('Discount updated!');
+        } else {
+          await Store.addDiscount(payload);
+          alert('Discount created and live!');
+        }
+        document.getElementById('discountFormContainer').style.display = 'none';
+        editingId = null;
+        renderTable();
+      } catch (err) {
+        alert('Failed: ' + err.message);
+      }
+    });
+
+    function typeLabel(type) {
+      if (type === 'SITEWIDE') return '🌐 Sitewide';
+      if (type === 'CATEGORY') return '🏷️ Category';
+      if (type === 'COUPON') return '🎟️ Coupon';
+      return type;
+    }
+
+    function renderTable() {
+      const discounts = Store.getDiscounts();
+      const tbody = document.getElementById('discountsTableBody');
+      const emptyMsg = document.getElementById('emptyMsg');
+      const banner = document.getElementById('activeBanner');
+
+      tbody.innerHTML = '';
+
+      const active = discounts.filter(d => d.isActive);
+      if (active.length > 0) {
+        banner.style.display = 'block';
+        document.getElementById('activeBannerText').textContent =
+          `✅ ${active.length} active offer(s) running right now on your store.`;
+      } else {
+        banner.style.display = 'none';
+      }
+
+      if (discounts.length === 0) {
+        emptyMsg.style.display = 'block';
+        return;
+      }
+      emptyMsg.style.display = 'none';
+
+      discounts.forEach(d => {
+        const tr = document.createElement('tr');
+        tr.style.borderBottom = '1px solid var(--color-border)';
+        const valueStr = d.discountKind === 'PERCENT' ? `${d.value}% off` : `₹${d.value} off`;
+        const expiresStr = d.expiresAt ? new Date(d.expiresAt).toLocaleDateString('en-IN') : 'No expiry';
+        const statusColor = d.isActive ? '#2a7a2a' : '#c00';
+        const statusLabel = d.isActive ? '● Active' : '○ Inactive';
+
+        tr.innerHTML = `
+          <td class="py-4 text-sm">${d.label}</td>
+          <td class="py-4 text-sm">${typeLabel(d.type)}${d.category ? ` — ${d.category.name}` : ''}</td>
+          <td class="py-4 text-sm" style="font-family:monospace; font-size:0.8rem;">${d.code}</td>
+          <td class="py-4 text-sm">${valueStr}</td>
+          <td class="py-4 text-sm text-muted">${expiresStr}</td>
+          <td class="py-4 text-sm" style="color:${statusColor}; font-weight:600;">${statusLabel}</td>
+          <td class="py-4 text-right" style="white-space:nowrap;">
+            <button onclick="window.toggleDiscount('${d.id}', ${d.isActive})" class="text-xs text-muted" style="border:1px solid #ccc; padding:2px 8px; background:none; cursor:pointer;">${d.isActive ? 'Pause' : 'Activate'}</button>
+            <button onclick="window.editDiscount('${d.id}')" class="text-xs text-muted" style="border:1px solid #ccc; padding:2px 8px; background:none; cursor:pointer; margin-left:4px;">Edit</button>
+            <button onclick="window.deleteDiscount('${d.id}')" class="text-xs text-muted" style="border:1px solid #ccc; padding:2px 8px; background:none; cursor:pointer; margin-left:4px;" onmouseover="this.style.color='#900'" onmouseout="this.style.color=''">Del</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    renderTable();
+
+    window.toggleDiscount = async function(id, isCurrentlyActive) {
+      try {
+        await Store.updateDiscount(id, { isActive: !isCurrentlyActive });
+        renderTable();
+      } catch (err) {
+        alert('Failed: ' + err.message);
+      }
+    };
+
+    window.editDiscount = function(id) {
+      const discounts = Store.getDiscounts();
+      const d = discounts.find(x => x.id === id);
+      if (!d) return;
+
+      editingId = id;
+      document.getElementById('formTitle').textContent = 'Edit Discount';
+      document.getElementById('d_type').value = d.type;
+      document.getElementById('d_categoryWrapper').style.display = d.type === 'CATEGORY' ? 'block' : 'none';
+      if (d.categoryId) document.getElementById('d_category').value = d.categoryId;
+      document.getElementById('d_code').value = d.code;
+      document.getElementById('d_label').value = d.label;
+      document.getElementById('d_kind').value = d.discountKind;
+      document.getElementById('d_value').value = d.value;
+      document.getElementById('d_valueLabel').textContent = d.discountKind === 'PERCENT' ? 'Value (%)' : 'Value (₹ flat off)';
+      document.getElementById('d_expiry').value = d.expiresAt ? d.expiresAt.substring(0, 16) : '';
+      document.getElementById('d_active').checked = d.isActive;
+      document.getElementById('discountFormContainer').style.display = 'block';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    window.deleteDiscount = async function(id) {
+      if (confirm('Delete this discount permanently?')) {
+        try {
+          await Store.deleteDiscount(id);
+          renderTable();
+        } catch (err) {
+          alert('Failed: ' + err.message);
+        }
+      }
+    };
+  </script>
+</body>
+</html>

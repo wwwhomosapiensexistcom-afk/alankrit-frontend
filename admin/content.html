@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Customers | Alankrit Admin</title>
+  <link rel="stylesheet" href="../src/css/style.css">
+  <script type="module">
+    if(!localStorage.getItem('alankrit_admin_auth')) {
+      window.location.href = '/account.html';
+    }
+  </script>
+</head>
+<body>
+  <div class="admin-layout">
+    <aside class="admin-sidebar">
+      <h2 class="text-xl serif">Alankrit Admin</h2>
+      <nav class="admin-nav">
+        <a href="./dashboard.html">Dashboard</a>
+        <a href="./orders.html">Orders</a>
+        <a href="./content.html">Customers</a>
+        <a href="./gold-rates.html">Gold Rates</a>
+        <a href="./categories.html">Categories</a>
+        <a href="./discounts.html">Discounts</a>
+        <a href="./products.html">Products</a>
+        <a href="./settings.html">Settings</a>
+        <a href="#" onclick="localStorage.removeItem('alankrit_admin_auth'); window.location.href='/account.html'">Logout</a>
+      </nav>
+    </aside>
+    <main class="admin-content">
+      <div class="flex justify-between items-center mb-8">
+        <h1 class="text-3xl">Customers</h1>
+      </div>
+
+      <table class="w-full text-left border-collapse" style="background:var(--color-white)">
+        <thead>
+          <tr style="border-bottom:2px solid var(--color-border)">
+            <th class="p-4 font-medium">Name</th>
+            <th class="p-4 font-medium">Phone</th>
+            <th class="p-4 font-medium">Email</th>
+            <th class="p-4 font-medium">Joined Date</th>
+            <th class="p-4 font-medium">Orders Count</th>
+            <th class="p-4 font-medium">Action</th>
+          </tr>
+        </thead>
+        <tbody id="customersTableBody">
+          <!-- Rendered via JS -->
+        </tbody>
+      </table>
+    </main>
+  </div>
+  <script type="module">
+    import { Store } from '../src/js/store.js';
+    
+    Store.init();
+
+    const customers = Store.getCustomers();
+    const orders = Store.getOrders();
+    const tbody = document.getElementById('customersTableBody');
+
+    if (customers.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="6" class="p-4 text-center text-muted">No registered customers found.</td></tr>';
+    } else {
+      tbody.innerHTML = customers.map(c => {
+        const customerOrders = orders.filter(o => o.customerPhone === c.phone);
+        return `
+          <tr style="border-bottom:1px solid var(--color-border)">
+            <td class="p-4 font-medium">${c.name || 'N/A'}</td>
+            <td class="p-4">${c.phone || 'N/A'}</td>
+            <td class="p-4">${c.email || 'N/A'}</td>
+            <td class="p-4">${new Date(c.joinedDate).toLocaleDateString()}</td>
+            <td class="p-4">${customerOrders.length}</td>
+            <td class="p-4">
+              <a href="./orders.html?phone=${c.phone}" class="btn" style="padding: 4px 8px; font-size: 0.8rem;">View Orders</a>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+  </script>
+</body>
+</html>

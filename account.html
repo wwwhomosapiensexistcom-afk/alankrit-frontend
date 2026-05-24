@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Account — Alankrit by RAK</title>
+  <meta name="description" content="Manage your profile, shipping addresses, track your orders, and view your synced wishlist at Alankrit by RAK." />
+  <meta property="og:title" content="My Account — Alankrit by RAK" />
+  <meta property="og:description" content="Manage your profile, shipping addresses, track your orders, and view your synced wishlist at Alankrit by RAK." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://alankritbyrak.com/account.html" />
+  <meta property="og:image" content="https://alankritbyrak.com/images/og-image-placeholder.jpg" />
+  <link rel="stylesheet" href="./src/css/style.css">
+  <style>
+    .account-container {
+      max-width: 1000px;
+      margin: 60px auto;
+      padding: 0 var(--spacing-8);
+    }
+    .auth-tabs {
+      display: flex;
+      justify-content: center;
+      margin-bottom: var(--spacing-8);
+      gap: var(--spacing-8);
+    }
+    .auth-tab {
+      padding: var(--spacing-2) 0;
+      cursor: pointer;
+      font-weight: 500;
+      color: var(--color-charcoal-light);
+      position: relative;
+      font-size: 1.125rem;
+      font-family: var(--font-serif);
+      transition: color 0.3s;
+    }
+    .auth-tab::after {
+      content: '';
+      position: absolute;
+      bottom: -4px;
+      left: 0;
+      width: 100%;
+      height: 1px;
+      background: var(--color-charcoal);
+      transform: scaleX(0);
+      transform-origin: center;
+      transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .auth-tab.active {
+      color: var(--color-charcoal);
+    }
+    .auth-tab.active::after {
+      transform: scaleX(1);
+    }
+    .auth-form {
+      display: none;
+      max-width: 420px;
+      margin: 0 auto;
+      background: var(--color-white);
+      padding: var(--spacing-8);
+      border-radius: 0px;
+      border: 1px solid var(--color-border);
+    }
+    .auth-form.active {
+      display: flex;
+      flex-direction: column;
+      gap: var(--spacing-4);
+      animation: fadeUp 0.6s ease-out;
+    }
+    
+    .dashboard-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: var(--spacing-8);
+    }
+    .stat-cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--spacing-4);
+      margin-bottom: var(--spacing-8);
+    }
+    .stat-card {
+      background: var(--color-ivory-dark);
+      padding: var(--spacing-6);
+      border-radius: 0px;
+      border: 1px solid var(--color-border);
+      text-align: center;
+    }
+    @media (max-width: 768px) {
+      .stat-cards {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    
+    .dash-tabs {
+      display: flex;
+      gap: var(--spacing-6);
+      border-bottom: 1px solid var(--color-border);
+      margin-bottom: var(--spacing-8);
+    }
+    .dash-tab {
+      padding: var(--spacing-3) 0;
+      cursor: pointer;
+      color: var(--color-charcoal-light);
+      position: relative;
+      font-size: 0.8125rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+    .dash-tab.active {
+      color: var(--color-charcoal);
+      font-weight: 500;
+    }
+    .dash-tab.active::after {
+      content: '';
+      position: absolute;
+      bottom: -1px;
+      left: 0;
+      width: 100%;
+      height: 2px;
+      background: var(--color-charcoal);
+    }
+    
+    .dash-panel {
+      display: none;
+      animation: fadeUp 0.4s ease-out;
+    }
+    .dash-panel.active {
+      display: block;
+    }
+    
+    .order-card {
+      border: 1px solid var(--color-border);
+      border-radius: 0px;
+      margin-bottom: var(--spacing-4);
+      overflow: hidden;
+    }
+    .order-header {
+      background: var(--color-ivory-dark);
+      padding: var(--spacing-4);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+    }
+    .order-details {
+      display: none;
+      padding: var(--spacing-4);
+      border-top: 1px solid var(--color-border);
+    }
+    .order-details.active {
+      display: block;
+    }
+    .status-badge {
+      padding: 4px 10px;
+      border-radius: 0px;
+      font-size: 0.65rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .status-PENDING { background: #E3E1DC; color: var(--color-charcoal); }
+    .status-CONFIRMED { background: var(--color-charcoal); color: var(--color-white); }
+    .status-SHIPPED { background: var(--color-charcoal-light); color: var(--color-white); }
+    .status-DELIVERED { background: #0D0D0D; color: var(--color-white); }
+    .status-CANCELLED { background: #D32F2F; color: white; }
+
+    .address-card {
+      border: 1px solid var(--color-border);
+      padding: var(--spacing-4);
+      border-radius: 0px;
+      margin-bottom: var(--spacing-4);
+    }
+  </style>
+</head>
+<body>
+  <!-- Strict Flat Trust Bar -->
+  <div class="trust-bar">
+    <div class="container flex justify-between">
+      <span>100% BIS Hallmarked</span>
+      <span>Manufacturer Direct Pricing</span>
+      <span>Secure Insured Shipping</span>
+    </div>
+  </div>
+
+  <header>
+    <div class="container header-inner">
+      <a href="/" class="logo-wrap">
+        <div class="logo">ALANKRIT</div>
+        <div class="logo-sub">by RAK</div>
+      </a>
+      <nav class="nav-links">
+        <a href="/">Home</a>
+        <a href="/shop.html">Shop Collection</a>
+      </nav>
+      <div class="nav-links" style="position: relative;">
+        <a href="/account.html" class="active" id="accountLink">Account</a>
+        <div id="accountDropdown" class="glass" style="display:none; position:absolute; top:100%; right:0; padding:20px; width:180px; text-align:left; border-radius:var(--radius-sm); z-index:100;">
+          <div style="display:flex; align-items:center; gap:10px; margin-bottom:12px;">
+            <div id="accountAvatar" style="width:30px; height:30px; border-radius:50%; background:var(--color-charcoal); color:white; display:flex; align-items:center; justify-content:center; font-weight:bold;">A</div>
+            <p id="accountGreeting" style="font-weight:600; font-size:14px; color:var(--color-charcoal);"></p>
+          </div>
+          <a href="/account.html" style="display:block; margin-bottom:8px; font-size:12px;" onclick="sessionStorage.setItem('rak_tab','orders')">My Orders</a>
+          <a href="/account.html" style="display:block; margin-bottom:8px; font-size:12px;" onclick="sessionStorage.setItem('rak_tab','wishlist')">My Wishlist</a>
+          <a href="/account.html" style="display:block; margin-bottom:12px; font-size:12px;" onclick="sessionStorage.setItem('rak_tab','details')">Account Details</a>
+          <div style="height:1px; background:var(--color-border); margin-bottom:12px;"></div>
+          <a href="#" id="logoutBtnHeader" style="display:block; color:#D32F2F; font-size:12px;">Logout</a>
+        </div>
+        <a href="/cart.html" style="margin-left:15px;" id="cartLink">Cart (<span id="cartCount">0</span>)</a>
+      </div>
+      <!-- Hamburger Button for Mobile -->
+      <button class="hamburger-btn" id="mobileMenuBtn" style="display: none;">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Mobile Fullscreen Menu Overlay -->
+  <div class="mobile-menu-overlay" id="mobileMenuOverlay">
+    <div class="mobile-menu-inner">
+      <a href="/">Home</a>
+      <a href="/shop.html">Shop Collection</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact Us</a>
+      <a href="/account.html">Account</a>
+      <a href="/cart.html">Cart</a>
+    </div>
+  </div>
+
+  <main class="account-container">
+    <div id="stateLoggedOut" style="display: none;">
+      <div class="text-center mb-8">
+        <h1 class="text-3xl serif mb-2">My Account</h1>
+        <p class="text-sm text-muted">Sign in to manage your orders and saved items.</p>
+      </div>
+
+      <div class="auth-tabs">
+        <div class="auth-tab active" onclick="switchAuthTab('signin')">Sign In</div>
+        <div class="auth-tab" onclick="switchAuthTab('signup')">Create Account</div>
+      </div>
+      
+      <form id="signInForm" class="auth-form active">
+        <div id="loginError" style="color:#D32F2F; font-size:12px; display:none; text-align:center; margin-bottom:10px;">Invalid credentials. Try again.</div>
+        <input type="text" id="loginIdentifier" class="input" placeholder="Phone Number or Email" required>
+        <input type="password" id="loginPassword" class="input" placeholder="Password" required>
+        <button type="submit" class="btn mt-2">Sign In</button>
+        <p class="text-center text-xs mt-4"><a href="https://wa.me/919150873583" target="_blank" class="text-muted">Contact us on WhatsApp to reset your password</a></p>
+      </form>
+
+      <form id="signUpForm" class="auth-form">
+        <div id="registerError" style="color:#D32F2F; font-size:12px; display:none; text-align:center; margin-bottom:10px;"></div>
+        <input type="text" id="regName" class="input" placeholder="Full Name *" required>
+        <input type="tel" id="regPhone" class="input" placeholder="Phone Number *" required>
+        <input type="email" id="regEmail" class="input" placeholder="Email Address (Optional)">
+        <input type="password" id="regPassword" class="input" placeholder="Password (Min 8 chars) *" required minlength="8">
+        <input type="password" id="regConfirmPassword" class="input" placeholder="Confirm Password *" required minlength="8">
+        <button type="submit" class="btn mt-2">Create Account</button>
+      </form>
+
+      <div style="margin-top: 40px; text-align: center;">
+        <div style="height:1px; background:var(--color-border); width: 100px; margin: 0 auto 20px;"></div>
+        <p class="text-xs text-muted" style="max-width:300px; margin:0 auto; line-height: 1.5;">By creating an account, your orders and details are saved securely for future purchases.</p>
+      </div>
+    </div>
+
+    <div id="stateLoggedIn" style="display: none;">
+      <div class="dashboard-header">
+        <h1 class="text-4xl serif" id="dashWelcome">Welcome back</h1>
+        <button class="btn btn-outline" style="padding: 10px 24px;" id="logoutBtnMain">Logout</button>
+      </div>
+
+      <div class="stat-cards">
+        <div class="stat-card">
+          <div class="text-xs text-muted mb-2">Total Orders</div>
+          <div class="text-2xl serif" id="statOrders">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="text-xs text-muted mb-2">Total Spent</div>
+          <div class="text-2xl serif" id="statSpent">₹0</div>
+        </div>
+        <div class="stat-card">
+          <div class="text-xs text-muted mb-2">Member Since</div>
+          <div class="text-base serif" style="margin-top: 6px;" id="statJoined">-</div>
+        </div>
+      </div>
+
+      <div class="dash-tabs">
+        <div class="dash-tab active" id="tab-orders" onclick="switchDashboardTab('orders')">My Orders</div>
+        <div class="dash-tab" id="tab-wishlist" onclick="switchDashboardTab('wishlist')">My Wishlist</div>
+        <div class="dash-tab" id="tab-addresses" onclick="switchDashboardTab('addresses')">Address Book</div>
+        <div class="dash-tab" id="tab-details" onclick="switchDashboardTab('details')">Account Details</div>
+      </div>
+
+      <!-- Orders Panel -->
+      <div class="dash-panel active" id="panel-orders">
+        <div id="ordersListEmpty" style="display:none;" class="text-center py-12 border" style="border-radius:0px; border-color:var(--color-border)">
+          <p class="text-muted">You haven't placed any orders yet.</p>
+          <a href="/shop.html" class="btn mt-4">Start Shopping</a>
+        </div>
+        <div id="ordersList"></div>
+      </div>
+
+      <!-- Wishlist Panel -->
+      <div class="dash-panel" id="panel-wishlist">
+        <div id="wishlistEmpty" style="display:none;" class="text-center py-12 border" style="border-radius:0px; border-color:var(--color-border)">
+          <p class="text-muted">Your wishlist is currently empty.</p>
+          <a href="/shop.html" class="btn mt-4">Browse Collection</a>
+        </div>
+        <div class="product-grid" id="wishlistGrid"></div>
+      </div>
+
+      <!-- Address Panel -->
+      <div class="dash-panel" id="panel-addresses">
+        <div id="addressesList"></div>
+        <button class="btn btn-outline" style="padding: 10px 24px;" onclick="showAddAddressForm()">+ Add New Address</button>
+        
+        <form id="addAddressForm" class="glass mt-6" style="display:none; padding:var(--spacing-6); max-width:500px;">
+          <h3 class="serif text-lg mb-4">Add Address</h3>
+          <input type="text" id="addrStreet1" class="input mb-4" placeholder="Street Address Line 1 *" required>
+          <input type="text" id="addrStreet2" class="input mb-4" placeholder="Street Address Line 2">
+          <div class="grid grid-cols-2 gap-4 mb-4">
+            <input type="text" id="addrCity" class="input" placeholder="City *" required>
+            <input type="text" id="addrState" class="input" placeholder="State *" required>
+            <input type="text" id="addrPin" class="input col-span-2" placeholder="PIN Code *" required>
+          </div>
+          <button type="submit" class="btn">Save Address</button>
+          <button type="button" class="btn btn-outline ml-2" onclick="hideAddAddressForm()">Cancel</button>
+        </form>
+      </div>
+
+      <!-- Details Panel -->
+      <div class="dash-panel" id="panel-details">
+        <form id="updateDetailsForm" class="glass" style="padding:var(--spacing-6); max-width:500px;">
+          <div id="detailsSuccess" style="color:#2E7D32; font-size:12px; display:none; margin-bottom:10px;">Details updated successfully!</div>
+          <div class="flex flex-col gap-4">
+            <div>
+              <label class="text-xs text-muted block mb-1">Full Name</label>
+              <input type="text" id="detName" class="input" required>
+            </div>
+            <div>
+              <label class="text-xs text-muted block mb-1">Phone Number (Cannot be changed)</label>
+              <input type="tel" id="detPhone" class="input" disabled style="background:var(--color-ivory-dark);">
+            </div>
+            <div>
+              <label class="text-xs text-muted block mb-1">Email Address</label>
+              <input type="email" id="detEmail" class="input">
+            </div>
+            <button type="submit" class="btn mt-2">Update Details</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container footer-columns">
+      <div class="logo-wrap">
+        <div class="logo" style="color: var(--color-white);">ALANKRIT</div>
+        <div class="logo-sub" style="color: rgba(255,255,255,0.5);">by RAK</div>
+      </div>
+      <div class="footer-nav">
+        <a href="/shop.html">Shop</a>
+        <a href="/about.html">About</a>
+        <a href="/contact.html">Contact Us</a>
+        <a href="/admin/login.html">Admin Portal</a>
+      </div>
+      <div class="text-right" style="font-size: 11px; letter-spacing: 0.1em; color: rgba(255,255,255,0.4);">
+        COIMBATORE, INDIA &copy; 2026
+      </div>
+    </div>
+  </footer>
+
+  <script type="module">
+    import { Store } from './src/js/store.js';
+    import { GoldEngine } from './src/js/gold-engine.js';
+    import { 
+      registerCustomer, 
+      loginCustomer, 
+      getCurrentCustomer, 
+      getStoredCustomer,
+      logoutCustomer,
+      updateCustomer,
+      BASE_URL
+    } from './src/js/api.js';
+
+    // Elements
+    const outState = document.getElementById('stateLoggedOut');
+    const inState = document.getElementById('stateLoggedIn');
+    const cartCount = document.getElementById('cartCount');
+
+    // Boot
+    async function boot() {
+      Store.init();
+      cartCount.textContent = Store.getCart().reduce((acc, curr) => acc + curr.quantity, 0);
+
+      // Verify server session
+      const user = await getCurrentCustomer();
+      if(user) {
+        showDashboard(user);
+      } else {
+        showAuth();
+      }
+
+      // Check URL parameters for tab selection
+      const activeTab = sessionStorage.getItem('rak_tab');
+      if (activeTab && user) {
+        switchDashboardTab(activeTab);
+        sessionStorage.removeItem('rak_tab');
+      }
+    }
+
+    function showAuth() {
+      outState.style.display = 'block';
+      inState.style.display = 'none';
+      updateHeaderDropdown(null);
+    }
+
+    function showDashboard(user) {
+      outState.style.display = 'none';
+      inState.style.display = 'block';
+      
+      document.getElementById('dashWelcome').textContent = `Welcome back, ${user.name.split(' ')[0]}`;
+      
+      // Sync wishlist from database to local storage
+      if (user.wishlist) {
+        localStorage.setItem('alankrit_wishlist', JSON.stringify(user.wishlist));
+      }
+      
+      // Calculate Stats
+      renderOrders(user.phone);
+      renderDetails(user);
+      renderAddresses(user);
+      renderWishlist();
+      updateHeaderDropdown(user);
+    }
+
+    function updateHeaderDropdown(customer) {
+      const drop = document.getElementById('accountDropdown');
+      const avatar = document.getElementById('accountAvatar');
+      const greet = document.getElementById('accountGreeting');
+      const link = document.getElementById('accountLink');
+      
+      if (customer) {
+        avatar.textContent = customer.name.charAt(0).toUpperCase();
+        greet.textContent = `Hi, ${customer.name.split(' ')[0]}`;
+        
+        link.onclick = (e) => {
+          e.preventDefault();
+          drop.style.display = drop.style.display === 'none' ? 'block' : 'none';
+        };
+      } else {
+        link.onclick = null;
+        link.href = '/account.html';
+      }
+    }
+
+    // Auth actions
+    document.getElementById('signInForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const identifier = document.getElementById('loginIdentifier').value;
+      const pwd = document.getElementById('loginPassword').value;
+      const err = document.getElementById('loginError');
+      err.style.display = 'none';
+
+      try {
+        const res = await loginCustomer({ identifier, password: pwd });
+        if(res.success && res.data.user) {
+          showDashboard(res.data.user);
+        }
+      } catch(e) {
+        err.style.display = 'block';
+        err.textContent = e.message || 'Invalid credentials';
+      }
+    });
+
+    document.getElementById('signUpForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = document.getElementById('regName').value;
+      const phone = document.getElementById('regPhone').value;
+      const email = document.getElementById('regEmail').value;
+      const password = document.getElementById('regPassword').value;
+      const confirm = document.getElementById('regConfirmPassword').value;
+      const err = document.getElementById('registerError');
+      err.style.display = 'none';
+
+      if(password !== confirm) {
+        err.style.display = 'block';
+        err.textContent = 'Passwords do not match';
+        return;
+      }
+
+      try {
+        const res = await registerCustomer({ name, phone, email, password });
+        if(res.success && res.data.user) {
+          showDashboard(res.data.user);
+        }
+      } catch(e) {
+        err.style.display = 'block';
+        err.textContent = e.message || 'Failed to create account';
+      }
+    });
+
+    // Logout Actions
+    const handleLogout = async () => {
+      await logoutCustomer();
+      window.location.reload();
+    };
+    document.getElementById('logoutBtnMain').onclick = handleLogout;
+    document.getElementById('logoutBtnHeader').onclick = handleLogout;
+
+    // Tab Logic
+    window.switchAuthTab = (tab) => {
+      document.querySelectorAll('.auth-tab').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.auth-form').forEach(el => el.classList.remove('active'));
+      
+      if(tab === 'signin') {
+        document.querySelector('.auth-tabs div:first-child').classList.add('active');
+        document.getElementById('signInForm').classList.add('active');
+      } else {
+        document.querySelector('.auth-tabs div:last-child').classList.add('active');
+        document.getElementById('signUpForm').classList.add('active');
+      }
+    };
+
+    window.switchDashboardTab = (tab) => {
+      document.querySelectorAll('.dash-tab').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.dash-panel').forEach(el => el.classList.remove('active'));
+      
+      document.getElementById(`tab-${tab}`).classList.add('active');
+      document.getElementById(`panel-${tab}`).classList.add('active');
+    };
+
+    // Orders Panel
+    async function renderOrders(phone) {
+      const list = document.getElementById('ordersList');
+      const empty = document.getElementById('ordersListEmpty');
+      list.innerHTML = '';
+      
+      try {
+        const res = await fetch(`${BASE_URL}/orders/customer/${phone}`, {
+          headers: { 'Authorization': `Bearer ${localStorage.getItem('rak_customer_token')}` }
+        });
+        const orders = await res.json();
+        
+        if (!orders.success || orders.data.length === 0) {
+          empty.style.display = 'block';
+          return;
+        }
+        
+        empty.style.display = 'none';
+        
+        // Update total spend stats
+        const totalSpent = orders.data.reduce((acc, curr) => acc + curr.totalAmount, 0);
+        document.getElementById('statOrders').textContent = orders.data.length;
+        document.getElementById('statSpent').textContent = `₹${totalSpent.toLocaleString()}`;
+
+        orders.data.forEach(order => {
+          const orderDate = new Date(order.placedAt || order.createdAt).toLocaleDateString('en-IN', {
+            year: 'numeric', month: 'long', day: 'numeric'
+          });
+          
+          list.innerHTML += `
+            <div class="order-card">
+              <div class="order-header" onclick="toggleOrderDetails('${order.id}')">
+                <div>
+                  <p class="font-medium" style="font-size:14px;">Order #${order.orderNumber}</p>
+                  <p class="text-xs text-muted">${orderDate}</p>
+                </div>
+                <div class="flex items-center gap-4">
+                  <span class="font-medium">₹${order.totalAmount.toLocaleString()}</span>
+                  <span class="status-badge status-${order.status.toUpperCase()}">${order.status}</span>
+                </div>
+              </div>
+              <div class="order-details" id="details-${order.id}">
+                <p class="text-xs text-muted mb-4"><strong>Shipped To:</strong> ${order.shippingAddress}</p>
+                <div class="border-t pt-4" style="border-color: var(--color-border) !important;">
+                  <h4 class="text-xs uppercase mb-2 font-medium">Items</h4>
+                  ${order.items.map(item => `
+                    <div class="flex justify-between text-sm py-1">
+                      <span>${item.product ? item.product.name : 'Jewellery Item'} (x${item.quantity})</span>
+                      <span>₹${(item.price * item.quantity).toLocaleString()}</span>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+          `;
+        });
+      } catch (err) {
+        empty.style.display = 'block';
+      }
+    }
+
+    window.toggleOrderDetails = (orderId) => {
+      const details = document.getElementById(`details-${orderId}`);
+      details.classList.toggle('active');
+    };
+
+    // Details Panel
+    function renderDetails(user) {
+      document.getElementById('detName').value = user.name;
+      document.getElementById('detPhone').value = user.phone;
+      document.getElementById('detEmail').value = user.email || '';
+      
+      const joinedDate = new Date(user.joinDate || user.createdAt).toLocaleDateString('en-IN', {
+        month: 'short', year: 'numeric'
+      });
+      document.getElementById('statJoined').textContent = joinedDate;
+    }
+
+    document.getElementById('updateDetailsForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = document.getElementById('detName').value;
+      const email = document.getElementById('detEmail').value;
+      const success = document.getElementById('detailsSuccess');
+      success.style.display = 'none';
+
+      const user = getStoredCustomer();
+      if(!user) return;
+
+      try {
+        const res = await updateCustomer(user.id || user.userId, { name, email });
+        if (res.success) {
+          success.style.display = 'block';
+          setTimeout(() => success.style.display = 'none', 3000);
+        }
+      } catch(err) {
+        alert(err.message || 'Failed to update details');
+      }
+    });
+
+    // Wishlist Panel
+    function renderWishlist() {
+      const grid = document.getElementById('wishlistGrid');
+      const empty = document.getElementById('wishlistEmpty');
+      grid.innerHTML = '';
+      
+      const raw = localStorage.getItem('alankrit_wishlist');
+      const wishlist = raw ? JSON.parse(raw) : [];
+
+      if (wishlist.length === 0) {
+        empty.style.display = 'block';
+        return;
+      }
+      
+      empty.style.display = 'none';
+      wishlist.forEach(productId => {
+        const product = Store.getProductById(productId);
+        if(!product) return;
+        
+        const pricing = GoldEngine.calculatePrice(product);
+        const goldType = product.goldType || product.type || '9K';
+        const weightGrams = product.weightGrams || product.weight || 0;
+        const category = product.category || 'Jewellery';
+
+        grid.innerHTML += `
+          <div class="product-card" id="wish-item-${product.id}">
+            <div class="product-image-wrap">
+              <span class="badge uppercase">${goldType.toUpperCase()} Gold</span>
+              <img src="${product.images && product.images.length > 0 ? product.images[0] : (product.imageUrl || product.image || 'https://via.placeholder.com/280')}" alt="${product.name}">
+            </div>
+            <div class="product-info mt-4">
+              <h3>${product.name}</h3>
+              <p class="product-meta">${category} / ${weightGrams}g</p>
+              <p class="product-price">${GoldEngine.formatCurrency(pricing.finalPrice)}</p>
+              <div class="flex gap-2 mt-4">
+                <a href="/product.html?id=${product.id}" class="btn flex-1" style="font-size:10px; padding:8px 12px;">View</a>
+                <button class="btn btn-outline" style="font-size:10px; padding:8px 12px;" onclick="removeFromWishlist('${product.id}')">Remove</button>
+              </div>
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    window.removeFromWishlist = async (productId) => {
+      const raw = localStorage.getItem('alankrit_wishlist');
+      let wishlist = raw ? JSON.parse(raw) : [];
+      wishlist = wishlist.filter(id => id !== productId);
+      localStorage.setItem('alankrit_wishlist', JSON.stringify(wishlist));
+      
+      const el = document.getElementById(`wish-item-${productId}`);
+      if(el) el.remove();
+      
+      if(wishlist.length === 0) {
+        document.getElementById('wishlistEmpty').style.display = 'block';
+      }
+
+      if (isCustomerLoggedIn()) {
+        const user = getStoredCustomer();
+        try {
+          await updateCustomer(user.id, { wishlist });
+          
+          user.wishlist = wishlist;
+          localStorage.setItem('rak_customer', JSON.stringify(user));
+        } catch (e) {
+          console.warn("Failed to sync wishlist removal with database", e);
+        }
+      }
+    };
+
+    // Address Panel
+    function renderAddresses(user) {
+      const list = document.getElementById('addressesList');
+      list.innerHTML = '';
+      
+      if(!user.addresses || user.addresses.length === 0) {
+        list.innerHTML = '<p class="text-muted mb-4">No saved addresses found.</p>';
+        return;
+      }
+
+      user.addresses.forEach((addr, idx) => {
+        list.innerHTML += `
+          <div class="address-card">
+            <p class="text-sm font-medium mb-1">Address #${idx + 1}</p>
+            <p class="text-sm text-muted mb-2">${addr.street1}, ${addr.street2 || ''}, ${addr.city}, ${addr.state} - ${addr.pin}</p>
+            <button class="text-xs text-red-500 underline" onclick="deleteAddress(${idx})">Delete</button>
+          </div>
+        `;
+      });
+    }
+
+    window.showAddAddressForm = () => {
+      document.getElementById('addAddressForm').style.display = 'block';
+    };
+    window.hideAddAddressForm = () => {
+      document.getElementById('addAddressForm').style.display = 'none';
+    };
+
+    document.getElementById('addAddressForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const street1 = document.getElementById('addrStreet1').value;
+      const street2 = document.getElementById('addrStreet2').value;
+      const city = document.getElementById('addrCity').value;
+      const state = document.getElementById('addrState').value;
+      const pin = document.getElementById('addrPin').value;
+
+      const user = getStoredCustomer();
+      if(!user) return;
+
+      const addresses = user.addresses || [];
+      addresses.push({ street1, street2, city, state, pin });
+
+      try {
+        const res = await updateCustomer(user.id || user.userId, { addresses });
+        if(res.success) {
+          showDashboard(res.data);
+          hideAddAddressForm();
+          document.getElementById('addAddressForm').reset();
+        }
+      } catch(err) {
+        alert(err.message || 'Failed to save address');
+      }
+    });
+
+    window.deleteAddress = async (idx) => {
+      const user = getStoredCustomer();
+      if(!user || !user.addresses) return;
+      
+      user.addresses.splice(idx, 1);
+      
+      try {
+        const res = await updateCustomer(user.id || user.userId, { addresses: user.addresses });
+        if(res.success) {
+          showDashboard(res.data);
+        }
+      } catch(err) {
+        alert(err.message || 'Failed to delete address');
+      }
+    };
+
+    boot();
+
+    // Mobile Menu Toggle
+    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    const mobileMenuOverlay = document.getElementById('mobileMenuOverlay');
+    if (mobileMenuBtn && mobileMenuOverlay) {
+      mobileMenuBtn.addEventListener('click', () => {
+        mobileMenuBtn.classList.toggle('active');
+        mobileMenuOverlay.classList.toggle('active');
+        document.body.style.overflow = mobileMenuOverlay.classList.contains('active') ? 'hidden' : '';
+      });
+    }
+  </script>
+</body>
+</html>

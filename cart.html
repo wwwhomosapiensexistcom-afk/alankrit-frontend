@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Your Cart — Alankrit by RAK</title>
+  <meta name="description" content="View items in your shopping cart and complete your order of beautiful, solid 9K gold jewellery from Alankrit by RAK." />
+  <meta property="og:title" content="Your Cart — Alankrit by RAK" />
+  <meta property="og:description" content="View items in your shopping cart and complete your order of beautiful, solid 9K gold jewellery from Alankrit by RAK." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://alankritbyrak.com/cart.html" />
+  <meta property="og:image" content="https://alankritbyrak.com/images/og-image-placeholder.jpg" />
+  <link rel="stylesheet" href="./src/css/style.css">
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+  <style>
+    .cart-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--spacing-8);
+      align-items: start;
+    }
+    @media (min-width: 900px) {
+      .cart-layout {
+        grid-template-columns: 1.5fr 1fr;
+      }
+    }
+    .cart-item {
+      display: flex;
+      gap: var(--spacing-4);
+      padding: var(--spacing-4) 0;
+      border-bottom: 1px solid var(--color-border);
+    }
+    .cart-item img {
+      width: 80px;
+      height: 80px;
+      object-fit: cover;
+      border-radius: 0px;
+    }
+    .cart-summary {
+      background: var(--color-ivory-dark);
+      padding: var(--spacing-6);
+      border: 1px solid var(--color-border);
+      border-radius: 0px;
+      position: sticky;
+      top: 100px;
+    }
+    
+    .checkout-step {
+      border: 1px solid var(--color-border);
+      border-radius: 0px;
+      padding: var(--spacing-6);
+      margin-bottom: var(--spacing-4);
+      background: var(--color-white);
+      opacity: 0.5;
+      pointer-events: none;
+      transition: all 0.3s;
+    }
+    .checkout-step.active {
+      opacity: 1;
+      pointer-events: auto;
+      border-color: var(--color-charcoal);
+    }
+    .checkout-step-header {
+      display: flex;
+      align-items: center;
+      gap: var(--spacing-4);
+      margin-bottom: var(--spacing-4);
+      font-family: var(--font-serif);
+      font-size: 1.25rem;
+    }
+    .step-num {
+      width: 24px;
+      height: 24px;
+      background: var(--color-charcoal);
+      color: var(--color-white);
+      border-radius: 0px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8125rem;
+      font-family: var(--font-sans);
+    }
+    
+    .qty-btn {
+      width: 24px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--color-border);
+      background: var(--color-white);
+      cursor: pointer;
+      border-radius: 0px;
+    }
+    
+    .payment-option {
+      display: flex;
+      align-items: center;
+      gap: var(--spacing-3);
+      padding: var(--spacing-3);
+      border: 1px solid var(--color-border);
+      margin-bottom: var(--spacing-2);
+      border-radius: 0px;
+      cursor: pointer;
+    }
+    .payment-option input {
+      accent-color: var(--color-charcoal);
+    }
+    
+    /* Confirmation Checkmark */
+    .checkmark-circle {
+      width: 80px;
+      height: 80px;
+      border-radius: 0px;
+      background: var(--color-charcoal);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 20px;
+      color: white;
+      font-size: 40px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Strict Flat Trust Bar -->
+  <div class="trust-bar">
+    <div class="container flex justify-between">
+      <span>100% BIS Hallmarked</span>
+      <span>Manufacturer Direct Pricing</span>
+      <span>Secure Insured Shipping</span>
+    </div>
+  </div>
+
+  <header>
+    <div class="container header-inner">
+      <a href="/" class="logo-wrap">
+        <div class="logo">ALANKRIT</div>
+        <div class="logo-sub">by RAK</div>
+      </a>
+      <nav class="nav-links">
+        <a href="/">Home</a>
+        <a href="/shop.html">Shop Collection</a>
+      </nav>
+      <div class="nav-links" style="position: relative;">
+        <a href="/account.html" id="accountLink">Account</a>
+        <div id="accountDropdown" class="glass" style="display:none; position:absolute; top:100%; right:0; padding:20px; width:180px; text-align:left; border-radius:var(--radius-sm); z-index:100;">
+          <div style="display:flex; align-items:center; gap:10px; margin-bottom:12px;">
+            <div id="accountAvatar" style="width:30px; height:30px; border-radius:50%; background:var(--color-charcoal); color:white; display:flex; align-items:center; justify-content:center; font-weight:bold;">A</div>
+            <p id="accountGreeting" style="font-weight:600; font-size:14px; color:var(--color-charcoal);"></p>
+          </div>
+          <a href="/account.html" style="display:block; margin-bottom:8px; font-size:12px;" onclick="sessionStorage.setItem('rak_tab','orders')">My Orders</a>
+          <a href="/account.html" style="display:block; margin-bottom:8px; font-size:12px;" onclick="sessionStorage.setItem('rak_tab','wishlist')">My Wishlist</a>
+          <a href="/account.html" style="display:block; margin-bottom:12px; font-size:12px;" onclick="sessionStorage.setItem('rak_tab','details')">Account Details</a>
+          <div style="height:1px; background:var(--color-border); margin-bottom:12px;"></div>
+          <a href="#" id="logoutBtnHeader" style="display:block; color:#D32F2F; font-size:12px;">Logout</a>
+        </div>
+        <a href="/cart.html" style="margin-left:15px; border-bottom:1px solid var(--color-charcoal)" id="cartLink">Cart (<span id="cartCount">0</span>)</a>
+      </div>
+      <!-- Hamburger Button for Mobile -->
+      <button class="hamburger-btn" id="mobileMenuBtn" style="display: none;">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Mobile Fullscreen Menu Overlay -->
+  <div class="mobile-menu-overlay" id="mobileMenuOverlay">
+    <div class="mobile-menu-inner">
+      <a href="/">Home</a>
+      <a href="/shop.html">Shop Collection</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact Us</a>
+      <a href="/account.html">Account</a>
+      <a href="/cart.html">Cart</a>
+    </div>
+  </div>
+
+  <main class="container my-16">
+    <div id="section-empty" style="display:none; text-align:center; padding: 100px 0;">
+      <h1 class="text-3xl serif mb-4">Your Cart is Empty</h1>
+      <a href="/shop.html" class="btn">Continue Shopping &rarr;</a>
+    </div>
+
+    <div id="section-cart" style="display:none;">
+      <h1 class="text-3xl serif mb-8">Your Cart</h1>
+      <div class="cart-layout">
+        <div>
+          <div id="cartItemsList"></div>
+        </div>
+        <div class="cart-summary">
+          <h2 class="text-xl serif mb-4">Order Summary</h2>
+          <div class="flex justify-between mb-2">
+            <span class="text-sm text-muted">Subtotal</span>
+            <span class="text-sm font-medium" id="sumSubtotal">₹0</span>
+          </div>
+          <div class="flex justify-between mb-2">
+            <span class="text-sm text-muted">Making Charges</span>
+            <span class="text-sm font-medium" id="sumMaking">₹0</span>
+          </div>
+          <div class="flex justify-between mb-2">
+            <span class="text-sm text-muted">GST (3%)</span>
+            <span class="text-sm font-medium" id="sumGST">₹0</span>
+          </div>
+          <div class="flex justify-between mb-6 pb-6 border-b border-color-border" style="border-color: var(--color-border) !important;">
+            <span class="text-lg">Total</span>
+            <span class="text-lg font-medium" id="sumTotal">₹0</span>
+          </div>
+          <p class="text-xs text-muted mb-6 text-center italic">Prices based on today's rate</p>
+          <button id="btnProceedCheckout" class="btn w-full">Proceed to Checkout</button>
+          
+          <div class="flex justify-center gap-4 mt-6 text-xs text-muted text-center">
+            <span>✓ BIS Hallmark</span>
+            <span>✓ Secure Payment</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="section-checkout" style="display:none; max-width:800px; margin:0 auto;">
+      <h1 class="text-3xl serif mb-8 text-center">Checkout</h1>
+      
+      <div class="checkout-step active" id="step1">
+        <div class="checkout-step-header">
+          <div class="step-num">1</div> Details
+        </div>
+        <div id="step1-content">
+          <div id="checkout-login-prompt" style="display:none; margin-bottom:20px; background:var(--color-ivory-dark); padding:15px; border-radius:0px; border: 1px solid var(--color-border);">
+            <p class="text-sm">Already have an account? <a href="/account.html" class="underline" style="font-weight: 500;">Login to use saved details</a></p>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+            <input type="text" id="chkName" class="input" placeholder="Full Name *" required>
+            <input type="tel" id="chkPhone" class="input" placeholder="Phone Number *" required>
+            <input type="email" id="chkEmail" class="input md:col-span-2" placeholder="Email Address (Optional)">
+          </div>
+          <button class="btn" style="padding: 10px 24px;" onclick="goToStep(2)">Continue &rarr;</button>
+        </div>
+      </div>
+
+      <div class="checkout-step" id="step2">
+        <div class="checkout-step-header">
+          <div class="step-num">2</div> Delivery Address
+        </div>
+        <div id="step2-content">
+          <input type="text" id="chkStreet1" class="input mb-4" placeholder="Address Line 1 *" required>
+          <input type="text" id="chkStreet2" class="input mb-4" placeholder="Address Line 2 (Optional)">
+          <div class="grid grid-cols-2 md:grid-cols-3 gap-4 mb-4">
+            <input type="text" id="chkCity" class="input" placeholder="City *" required>
+            <input type="text" id="chkState" class="input" placeholder="State *" required>
+            <input type="text" id="chkPin" class="input" placeholder="PIN Code *" required>
+          </div>
+          <button class="btn" style="padding: 10px 24px;" onclick="goToStep(3)">Continue &rarr;</button>
+          <button class="btn btn-outline" style="padding: 10px 24px; margin-left: 8px;" onclick="goToStep(1)">&larr; Back</button>
+        </div>
+      </div>
+
+      <div class="checkout-step" id="step3">
+        <div class="checkout-step-header">
+          <div class="step-num">3</div> Payment
+        </div>
+        <div id="step3-content">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div>
+              <h4 class="font-medium mb-3" style="font-family: var(--font-sans); font-size: 13px; text-transform: uppercase; letter-spacing: 0.1em;">Select Payment Method</h4>
+              <label class="payment-option">
+                <input type="radio" name="payment" value="razorpay" checked>
+                <span>UPI / Card / NetBanking</span>
+              </label>
+              <label class="payment-option">
+                <input type="radio" name="payment" value="cod">
+                <span>Cash on Delivery</span>
+              </label>
+              
+              <div class="mt-6 mb-4">
+                <div class="flex gap-2">
+                  <input type="text" id="promoCode" class="input flex-1" placeholder="Promo Code">
+                  <button class="btn btn-outline" style="padding: 10px 20px;" onclick="applyPromo()">Apply</button>
+                </div>
+                <p id="promoMessage" class="text-xs mt-1"></p>
+              </div>
+            </div>
+            
+            <div style="background:var(--color-ivory-dark); padding:20px; border-radius:0px; border: 1px solid var(--color-border);">
+              <h4 class="font-medium mb-3 border-b pb-2" style="font-family: var(--font-sans); font-size: 13px; text-transform: uppercase; letter-spacing: 0.1em; border-color: var(--color-border) !important;">Final Summary</h4>
+              <div class="flex justify-between text-sm mb-1 text-muted"><span>Subtotal</span> <span id="finalSubtotal">₹0</span></div>
+              <div class="flex justify-between text-sm mb-1 text-muted"><span>GST (3%)</span> <span id="finalGST">₹0</span></div>
+              <div class="flex justify-between text-sm mb-3 text-green-600 hidden" id="finalDiscountRow"><span>Discount</span> <span id="finalDiscount">-₹0</span></div>
+              <div class="flex justify-between font-bold text-lg pt-2 border-t" style="border-color: var(--color-border) !important;"><span>Payable</span> <span id="finalTotal">₹0</span></div>
+              
+              <button id="btnPlaceOrder" class="btn w-full mt-6" style="background:var(--color-charcoal); color:#fff;">Place Order & Pay</button>
+              <button class="btn btn-outline w-full mt-2" onclick="goToStep(2)">&larr; Back</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="section-success" style="display:none; text-align:center; padding: 60px 0;">
+      <div class="checkmark-circle">✓</div>
+      <h1 class="text-4xl serif mb-2">Order Placed Successfully!</h1>
+      <p class="text-muted mb-8">Your order ID is <strong id="successOrderId" class="text-charcoal">#---</strong></p>
+      
+      <div style="max-width:400px; margin:0 auto 40px; text-align:left; background:var(--color-white); padding:24px; border-radius:0px; border:1px solid var(--color-border);">
+        <h3 class="font-medium mb-2">Delivery to:</h3>
+        <p class="text-sm text-muted mb-4" id="successAddress"></p>
+        <p class="text-sm font-medium">Estimated delivery: 5-7 working days</p>
+      </div>
+
+      <p class="text-sm text-muted mb-6">We'll send order updates via WhatsApp to <span id="successPhone"></span></p>
+      
+      <div class="flex justify-center gap-4">
+        <a href="/shop.html" class="btn btn-outline">Continue Shopping</a>
+        <a href="/account.html" class="btn" id="successTrackBtn">View Orders</a>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container footer-columns">
+      <div class="logo-wrap">
+        <div class="logo" style="color: var(--color-white);">ALANKRIT</div>
+        <div class="logo-sub" style="color: rgba(255,255,255,0.5);">by RAK</div>
+      </div>
+      <div class="footer-nav">
+        <a href="/shop.html">Shop</a>
+        <a href="/about.html">About</a>
+        <a href="/contact.html">Contact Us</a>
+        <a href="/admin/login.html">Admin Portal</a>
+      </div>
+      <div class="text-right" style="font-size: 11px; letter-spacing: 0.1em; color: rgba(255,255,255,0.4);">
+        COIMBATORE, INDIA &copy; 2026
+      </div>
+    </div>
+  </footer>
+
+  <script type="module">
+    import { 
+      isCustomerLoggedIn, 
+      getStoredCustomer, 
+      createRazorpayOrder, 
+      verifyRazorpayPayment, 
+      saveOrder,
+      logoutCustomer,
+      BASE_URL
+    } from './src/js/api.js';
+
+    // State
+    let cart = [];
+    let totals = { subtotal: 0, making: 0, gst: 0, total: 0, discount: 0 };
+    let customerData = null;
+
+    // Elements
+    const secEmpty = document.getElementById('section-empty');
+    const secCart = document.getElementById('section-cart');
+    const secCheckout = document.getElementById('section-checkout');
+    const secSuccess = document.getElementById('section-success');
+
+    // Init
+    function init() {
+      const raw = localStorage.getItem('alankrit_cart');
+      cart = raw ? JSON.parse(raw) : [];
+      document.getElementById('cartCount').textContent = cart.reduce((acc, curr) => acc + curr.quantity, 0);
+
+      if (cart.length === 0) {
+        secEmpty.style.display = 'block';
+      } else {
+        secCart.style.display = 'block';
+        renderCart();
+      }
+
+      if (isCustomerLoggedIn()) {
+        customerData = getStoredCustomer();
+        updateHeader(customerData);
+      }
+    }
+
+    function updateHeader(customer) {
+      if(!customer) return;
+      const drop = document.getElementById('accountDropdown');
+      const avatar = document.getElementById('accountAvatar');
+      const greet = document.getElementById('accountGreeting');
+      
+      document.getElementById('accountLink').onclick = (e) => {
+        e.preventDefault();
+        drop.style.display = drop.style.display === 'none' ? 'block' : 'none';
+      };
+
+      avatar.textContent = customer.name.charAt(0).toUpperCase();
+      greet.textContent = `Hi, ${customer.name.split(' ')[0]}`;
+      
+      document.getElementById('logoutBtnHeader').onclick = async () => {
+        await logoutCustomer();
+        window.location.reload();
+      };
+    }
+
+    function renderCart() {
+      const list = document.getElementById('cartItemsList');
+      list.innerHTML = '';
+      
+      totals = { subtotal: 0, making: 0, gst: 0, total: 0, discount: 0 };
+
+      cart.forEach((item, index) => {
+        const itemTotal = item.price * item.quantity;
+        totals.subtotal += itemTotal;
+        totals.making += (item.makingCharge || 0) * item.quantity;
+        
+        list.innerHTML += `
+          <div class="cart-item">
+            <img src="${item.imageUrl || 'https://via.placeholder.com/80'}" alt="${item.name}">
+            <div class="flex-1">
+              <div class="flex justify-between">
+                <h3 class="font-medium" style="font-family: var(--font-sans); font-size: 14px;">${item.name} <span class="text-xs bg-gray-200 px-1 rounded">${(item.goldType || '9K').toUpperCase()}</span></h3>
+                <span class="font-medium">₹${itemTotal.toLocaleString()}</span>
+              </div>
+              <p class="text-xs text-muted mb-2">Weight: ${item.weightGrams}g</p>
+              <div class="flex items-center gap-4">
+                <div class="flex items-center">
+                  <button class="qty-btn" onclick="updateQty(${index}, -1)">-</button>
+                  <span class="px-3 text-sm">${item.quantity}</span>
+                  <button class="qty-btn" onclick="updateQty(${index}, 1)">+</button>
+                </div>
+                <button class="text-xs text-red-500 underline" onclick="removeItem(${index})">Remove</button>
+              </div>
+            </div>
+          </div>
+        `;
+      });
+
+      totals.gst = Math.round(totals.subtotal * 0.03);
+      totals.total = totals.subtotal + totals.gst;
+
+      document.getElementById('sumSubtotal').textContent = `₹${totals.subtotal.toLocaleString()}`;
+      document.getElementById('sumMaking').textContent = `₹${totals.making.toLocaleString()}`;
+      document.getElementById('sumGST').textContent = `₹${totals.gst.toLocaleString()}`;
+      document.getElementById('sumTotal').textContent = `₹${totals.total.toLocaleString()}`;
+      
+      document.getElementById('finalSubtotal').textContent = `₹${totals.subtotal.toLocaleString()}`;
+      document.getElementById('finalGST').textContent = `₹${totals.gst.toLocaleString()}`;
+      document.getElementById('finalTotal').textContent = `₹${totals.total.toLocaleString()}`;
+      
+      localStorage.setItem('alankrit_cart', JSON.stringify(cart));
+      document.getElementById('cartCount').textContent = cart.reduce((acc, curr) => acc + curr.quantity, 0);
+      
+      if(cart.length === 0) {
+        secCart.style.display = 'none';
+        secEmpty.style.display = 'block';
+      }
+    }
+
+    window.updateQty = (index, delta) => {
+      cart[index].quantity += delta;
+      if (cart[index].quantity <= 0) cart.splice(index, 1);
+      renderCart();
+    };
+
+    window.removeItem = (index) => {
+      cart.splice(index, 1);
+      renderCart();
+    };
+
+    document.getElementById('btnProceedCheckout').addEventListener('click', () => {
+      secCart.style.display = 'none';
+      secCheckout.style.display = 'block';
+      
+      if (customerData) {
+        document.getElementById('chkName').value = customerData.name || '';
+        document.getElementById('chkPhone').value = customerData.phone || '';
+        document.getElementById('chkEmail').value = customerData.email || '';
+      } else {
+        document.getElementById('checkout-login-prompt').style.display = 'block';
+      }
+    });
+
+    window.goToStep = (step) => {
+      if (step === 2) {
+        if (!document.getElementById('chkName').value || !document.getElementById('chkPhone').value) {
+          return alert('Name and phone are required');
+        }
+      }
+      if (step === 3) {
+        if (!document.getElementById('chkStreet1').value || !document.getElementById('chkCity').value || !document.getElementById('chkPin').value) {
+          return alert('Address, City, and PIN are required');
+        }
+      }
+      
+      document.querySelectorAll('.checkout-step').forEach(el => el.classList.remove('active'));
+      document.getElementById(`step${step}`).classList.add('active');
+    };
+
+    window.applyPromo = async () => {
+      const code = document.getElementById('promoCode').value;
+      const msg = document.getElementById('promoMessage');
+      if(!code) return;
+      
+      try {
+        const res = await fetch(`${BASE_URL}/discounts/validate/${code}`);
+        const result = await res.json();
+        
+        if(result.success && result.data) {
+          const discount = result.data.value; 
+          totals.discount = discount;
+          totals.total = totals.subtotal + totals.gst - discount;
+          
+          document.getElementById('finalDiscountRow').classList.remove('hidden');
+          document.getElementById('finalDiscount').textContent = `-₹${discount.toLocaleString()}`;
+          document.getElementById('finalTotal').textContent = `₹${totals.total.toLocaleString()}`;
+          
+          msg.textContent = 'Promo applied!';
+          msg.className = 'text-xs mt-1 text-green-600';
+        } else {
+          msg.textContent = 'Invalid promo code';
+          msg.className = 'text-xs mt-1 text-red-500';
+        }
+      } catch(err) {
+        msg.textContent = 'Failed to validate';
+        msg.className = 'text-xs mt-1 text-red-500';
+      }
+    };
+
+    document.getElementById('btnPlaceOrder').addEventListener('click', async () => {
+      const paymentMethod = document.querySelector('input[name="payment"]:checked').value;
+      const btn = document.getElementById('btnPlaceOrder');
+      btn.disabled = true;
+      btn.textContent = 'Processing...';
+
+      const addressStr = `${document.getElementById('chkStreet1').value}, ${document.getElementById('chkStreet2').value || ''}, ${document.getElementById('chkCity').value}, ${document.getElementById('chkState').value} - ${document.getElementById('chkPin').value}`;
+
+      const orderData = {
+        customerId: customerData ? (customerData.id || customerData.userId) : null,
+        items: cart.map(i => ({ productId: i.id || i.productId, quantity: i.quantity, price: i.price, size: i.size })),
+        shippingAddress: addressStr,
+        paymentStatus: 'Pending',
+        status: 'Pending',
+        subtotal: totals.subtotal,
+        shippingCost: 0,
+        gstAmount: totals.gst,
+        totalAmount: totals.total
+      };
+
+      try {
+        if (paymentMethod === 'razorpay') {
+          const rpRes = await createRazorpayOrder(totals.total);
+          
+          const options = {
+            key: 'rzp_test_Sf4bfEa7EGBLmT', 
+            amount: rpRes.data.amount,
+            currency: rpRes.data.currency,
+            name: 'Alankrit by RAK',
+            description: 'Order Payment',
+            order_id: rpRes.data.orderId,
+            handler: async function (response) {
+              try {
+                await verifyRazorpayPayment({
+                  razorpay_order_id: response.razorpay_order_id,
+                  razorpay_payment_id: response.razorpay_payment_id,
+                  razorpay_signature: response.razorpay_signature
+                });
+                
+                orderData.paymentStatus = 'Paid';
+                const savedOrder = await saveOrder(orderData);
+                showSuccess(savedOrder.data, addressStr);
+              } catch(e) {
+                alert('Payment verification failed');
+                btn.disabled = false;
+                btn.textContent = 'Place Order & Pay';
+              }
+            },
+            prefill: {
+              name: document.getElementById('chkName').value,
+              email: document.getElementById('chkEmail').value,
+              contact: document.getElementById('chkPhone').value
+            },
+            theme: { color: '#0D0D0D' }
+          };
+          const rzp = new window.Razorpay(options);
+          rzp.on('payment.failed', function (response){
+            alert(response.error.description);
+            btn.disabled = false;
+            btn.textContent = 'Place Order & Pay';
+          });
+          rzp.open();
+          
+        } else {
+          // COD
+          const savedOrder = await saveOrder(orderData);
+          showSuccess(savedOrder.data, addressStr);
+        }
+      } catch(err) {
+        alert(err.message || 'Failed to process order');
+        btn.disabled = false;
+        btn.textContent = 'Place Order & Pay';
+      }
+    });
+
+    function showSuccess(order, address) {
+      secCheckout.style.display = 'none';
+      secSuccess.style.display = 'block';
+      
+      document.getElementById('successOrderId').textContent = `#${order.orderNumber || order.id.substring(0,8)}`;
+      document.getElementById('successAddress').textContent = address;
+      document.getElementById('successPhone').textContent = document.getElementById('chkPhone').value;
+      
+      localStorage.removeItem('alankrit_cart');
+      document.getElementById('cartCount').textContent = '0';
+    }
+
+    init();
+
+    // Mobile Menu Toggle
+    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    const mobileMenuOverlay = document.getElementById('mobileMenuOverlay');
+    if (mobileMenuBtn && mobileMenuOverlay) {
+      mobileMenuBtn.addEventListener('click', () => {
+        mobileMenuBtn.classList.toggle('active');
+        mobileMenuOverlay.classList.toggle('active');
+        document.body.style.overflow = mobileMenuOverlay.classList.contains('active') ? 'hidden' : '';
+      });
+    }
+  </script>
+</body>
+</html>
