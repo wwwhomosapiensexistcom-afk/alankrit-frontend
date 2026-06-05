@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Redirecting | Alankrit Admin</title>
+  <script>
+    (function() {
+      const token = localStorage.getItem('alankrit_admin_auth');
+      let isAdmin = false;
+      if (token) {
+        try {
+          const base64Url = token.split('.')[1];
+          const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+          const payload = JSON.parse(window.atob(base64));
+          if (payload && payload.role === 'admin') {
+            isAdmin = true;
+          }
+        } catch (e) {}
+      }
+      if (isAdmin) {
+        window.location.href = './dashboard.html';
+      } else {
+        window.location.href = '/account.html';
+      }
+    })();
+  </script>
+</head>
+<body style="background: #FAFAF8; color: #0D0D0D; font-family: sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0;">
+  <p style="letter-spacing: 0.1em; text-transform: uppercase; font-size: 13px;">Redirecting to Admin Portal...</p>
+</body>
+</html>

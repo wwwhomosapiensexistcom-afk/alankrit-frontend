@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <title>Manage Products | Alankrit Admin</title>
-  <link rel="stylesheet" href="../src/css/style.css">
+  <link rel="stylesheet" href="./admin.css">
   <style>
     .ai-media-section {
       border: 1px solid rgba(201, 168, 76, 0.3);
@@ -32,22 +32,34 @@
     .step.done { color: #2ECC71; }
     .progress-bar-outer { background: #333; border-radius: 4px; height: 4px; margin-top: 12px; }
     .progress-bar-inner { height: 4px; background: #C9A84C; border-radius: 4px; transition: width 0.8s ease; width: 0%; }
-    .results-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+    .results-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 16px; }
     .result-item label { display: block; font-size: 11px; color: #888; letter-spacing: 1px; margin-bottom: 8px; text-transform: uppercase; }
     .result-item img { width: 100%; border-radius: 6px; aspect-ratio: 1; object-fit: cover; }
     .use-btn { width: 100%; margin-top: 8px; padding: 8px; background: none; border: 1px solid #C9A84C; color: #C9A84C; font-size: 11px; letter-spacing: 1px; cursor: pointer; border-radius: 4px; transition: all 0.2s; }
     .use-btn:hover { background: #C9A84C; color: #1a1a1a; }
-    .video-results { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
-    .video-item label { display: block; font-size: 11px; color: #888; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 1px; }
     .ai-detected { margin-top: 12px; padding: 8px 12px; background: #242424; border-radius: 4px; }
     .ai-detected small { color: #888; font-size: 11px; }
     .btn-regenerate { width: 100%; margin-top: 16px; padding: 10px; background: none; border: 1px solid #444; color: #888; cursor: pointer; border-radius: 4px; font-size: 12px; transition: all 0.2s; }
     .btn-regenerate:hover { border-color: #C9A84C; color: #C9A84C; }
   </style>
-  <script type="module">
-    if(!localStorage.getItem('alankrit_admin_auth')) {
-      window.location.href = './login.html';
-    }
+  <script>
+    (function() {
+      const token = localStorage.getItem('alankrit_admin_auth');
+      let isAdmin = false;
+      if (token) {
+        try {
+          const base64Url = token.split('.')[1];
+          const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+          const payload = JSON.parse(window.atob(base64));
+          if (payload && payload.role === 'admin') {
+            isAdmin = true;
+          }
+        } catch (e) {}
+      }
+      if (!isAdmin) {
+        window.location.href = '/account.html';
+      }
+    })();
   </script>
 </head>
 <body>
@@ -56,11 +68,16 @@
       <h2 class="text-xl serif">Alankrit Admin</h2>
       <nav class="admin-nav">
         <a href="./dashboard.html">Dashboard</a>
+        <a href="./orders.html">Orders</a>
+        <a href="./content.html">Customers</a>
+        <a href="./custom-orders.html">Custom Orders</a>
         <a href="./gold-rates.html">Gold Rates</a>
         <a href="./categories.html">Categories</a>
         <a href="./discounts.html">Discounts</a>
-        <a href="./products.html" style="color:var(--color-white)">Products</a>
-        <a href="#" onclick="localStorage.removeItem('alankrit_admin_auth'); window.location.href='./login.html'">Logout</a>
+        <a href="./products.html" class="active">Products</a>
+        <a href="./heroes.html">Heroes</a>
+        <a href="./settings.html">Settings</a>
+        <a href="#" onclick="localStorage.removeItem('alankrit_admin_auth'); window.location.href='/account.html'">Logout</a>
       </nav>
     </aside>
     <main class="admin-content">
@@ -158,10 +175,9 @@
                 <div class="progress-steps">
                   <div class="step" id="step1">🔍 Analysing jewellery...</div>
                   <div class="step" id="step2">✍️ Writing photography brief...</div>
-                  <div class="step" id="step3">🎨 Generating studio image...</div>
+                  <div class="step" id="step3">🎨 Generating studio images...</div>
                   <div class="step" id="step4">👤 Generating model image...</div>
-                  <div class="step" id="step5">🎥 Creating videos...</div>
-                  <div class="step" id="step6">✅ Done!</div>
+                  <div class="step" id="step5">✅ Done!</div>
                 </div>
                 <div class="progress-bar-outer">
                   <div class="progress-bar-inner" id="progressBar"></div>
@@ -171,25 +187,29 @@
               <!-- Results — hidden until processing complete -->
               <div class="ai-results" id="aiResults" style="display:none">
                 <div class="results-grid">
-                  <div class="result-item">
-                    <label>Studio Image</label>
+                  <div class="result-item" id="cardStudio">
+                    <label>Studio</label>
                     <img id="studioPreview" src="" alt="Studio" />
                     <button type="button" onclick="useAsMain('studio')" class="use-btn">Use as Main</button>
                   </div>
-                  <div class="result-item">
-                    <label>Model Image</label>
+                  <div class="result-item" id="cardEditorial">
+                    <label>Editorial</label>
+                    <img id="editorialPreview" src="" alt="Editorial" />
+                    <button type="button" onclick="useAsMain('editorial')" class="use-btn">Use as Main</button>
+                  </div>
+                  <div class="result-item" id="cardBlush">
+                    <label>Warm</label>
+                    <img id="blushPreview" src="" alt="Warm" />
+                    <button type="button" onclick="useAsMain('blush')" class="use-btn">Use as Main</button>
+                  </div>
+                  <div class="result-item" id="cardModel">
+                    <label>Model Wear</label>
                     <img id="modelPreview" src="" alt="Model" />
                     <button type="button" onclick="useAsMain('model')" class="use-btn">Use as Main</button>
                   </div>
-                </div>
-                <div class="video-results">
-                  <div class="video-item">
-                    <label>Zoom Video</label>
-                    <video id="zoomPreview" controls muted loop style="width:100%"></video>
-                  </div>
-                  <div class="video-item">
-                    <label>Rotate Video</label>
-                    <video id="rotatePreview" controls muted loop style="width:100%"></video>
+                  <div class="result-item" id="cardModelUnavailable" style="display:none; flex-direction:column; justify-content:center; align-items:center; background:#242424; border:1px dashed #444; border-radius:6px; padding:20px; text-align:center;">
+                    <label style="color:#C9A84C; display:block; margin-bottom:8px;">Model Wear</label>
+                    <p style="color:#888; font-size:12px; margin: 20px 0; line-height: 1.4;">Model image unavailable — try again</p>
                   </div>
                 </div>
                 <div class="ai-detected">
@@ -304,7 +324,9 @@
       imagePreview.style.display = 'block';
     });
 
-    const AI_SERVICE_URL = "https://alankrit-ai-service-production.up.railway.app";
+    const AI_SERVICE_URL = (typeof window !== 'undefined' && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1')
+      ? 'https://alankrit-ai-service-production.up.railway.app'
+      : 'http://localhost:3002';
     window.currentJobOutputs = null;
 
     const zone = document.getElementById("aiUploadZone");
@@ -335,11 +357,10 @@
       document.getElementById("aiResults").style.display = "none";
 
       const steps = [
-        { step: 1, pct: 15,  delay: 0 },
-        { step: 2, pct: 30,  delay: 2000 },
-        { step: 3, pct: 50,  delay: 5000 },
-        { step: 4, pct: 70,  delay: 12000 },
-        { step: 5, pct: 90,  delay: 20000 }
+        { step: 1, pct: 20,  delay: 0 },
+        { step: 2, pct: 40,  delay: 2000 },
+        { step: 3, pct: 60,  delay: 5000 },
+        { step: 4, pct: 80,  delay: 12000 }
       ];
 
       steps.forEach(({ step, pct, delay }) => {
@@ -360,7 +381,7 @@
         if (!res.ok) throw new Error(await res.text());
         const data = await res.json();
 
-        setProgressStep(6, 100);
+        setProgressStep(5, 100);
         window.currentJobOutputs = data.outputs;
 
         setTimeout(() => {
@@ -371,15 +392,27 @@
       } catch (err) {
         document.getElementById("aiProgress").style.display = "none";
         document.getElementById("uploadPrompt").style.display = "block";
-        alert("AI processing failed: " + err.message + "\\n\\nMake sure the AI service is running on port 3002.");
+        alert("AI processing failed: " + err.message + "\n\nMake sure the AI service is running on port 3002.");
       }
     }
 
     function showResults(data) {
       document.getElementById("studioPreview").src = data.outputs.studioImage;
-      document.getElementById("modelPreview").src = data.outputs.modelImage;
-      document.getElementById("zoomPreview").src = data.outputs.zoomVideo;
-      document.getElementById("rotatePreview").src = data.outputs.rotateVideo;
+      document.getElementById("editorialPreview").src = data.outputs.editorialImage;
+      document.getElementById("blushPreview").src = data.outputs.blushImage;
+      
+      const cardModel = document.getElementById("cardModel");
+      const cardModelUnavailable = document.getElementById("cardModelUnavailable");
+      
+      if (data.outputs.modelImage) {
+        document.getElementById("modelPreview").src = data.outputs.modelImage;
+        cardModel.style.display = "block";
+        cardModelUnavailable.style.display = "none";
+      } else {
+        cardModel.style.display = "none";
+        cardModelUnavailable.style.display = "flex";
+      }
+      
       document.getElementById("detectionResult").textContent =
         `Detected: ${data.analysis.style} ${data.analysis.type} in ${data.analysis.primaryColor}${data.analysis.hasGems ? ` with ${data.analysis.gemType}` : ""}`;
       document.getElementById("aiResults").style.display = "block";
@@ -387,9 +420,27 @@
 
     window.useAsMain = function(type) {
       if (!window.currentJobOutputs) return;
-      const url = type === "studio" ? window.currentJobOutputs.studioImage : window.currentJobOutputs.modelImage;
+      
+      let url = "";
+      let label = "";
+      
+      if (type === "studio") {
+        url = window.currentJobOutputs.studioImage;
+        label = "Studio";
+      } else if (type === "editorial") {
+        url = window.currentJobOutputs.editorialImage;
+        label = "Editorial";
+      } else if (type === "blush") {
+        url = window.currentJobOutputs.blushImage;
+        label = "Warm";
+      } else if (type === "model") {
+        url = window.currentJobOutputs.modelImage;
+        label = "Model Wear";
+      }
+      
+      if (!url) return;
       document.dispatchEvent(new CustomEvent("ai-image-selected", { detail: { url, type } }));
-      alert(`${type === "studio" ? "Studio" : "Model"} image set as primary product image.`);
+      alert(`${label} image set as primary product image.`);
     };
 
     window.regenerateMedia = function() {

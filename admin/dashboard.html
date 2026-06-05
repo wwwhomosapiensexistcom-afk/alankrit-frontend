@@ -3,11 +3,25 @@
 <head>
   <meta charset="UTF-8">
   <title>Admin Dashboard | Alankrit</title>
-  <link rel="stylesheet" href="../src/css/style.css">
-  <script type="module">
-    if(!localStorage.getItem('alankrit_admin_auth')) {
-      window.location.href = './login.html';
-    }
+  <link rel="stylesheet" href="./admin.css">
+  <script>
+    (function() {
+      const token = localStorage.getItem('alankrit_admin_auth');
+      let isAdmin = false;
+      if (token) {
+        try {
+          const base64Url = token.split('.')[1];
+          const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+          const payload = JSON.parse(window.atob(base64));
+          if (payload && payload.role === 'admin') {
+            isAdmin = true;
+          }
+        } catch (e) {}
+      }
+      if (!isAdmin) {
+        window.location.href = '/account.html';
+      }
+    })();
   </script>
 </head>
 <body>
@@ -15,13 +29,17 @@
     <aside class="admin-sidebar">
       <h2 class="text-xl serif">Alankrit Admin</h2>
       <nav class="admin-nav">
-        <a href="./dashboard.html">Dashboard</a>
+        <a href="./dashboard.html" class="active">Dashboard</a>
+        <a href="./orders.html">Orders</a>
+        <a href="./content.html">Customers</a>
+        <a href="./custom-orders.html">Custom Orders</a>
         <a href="./gold-rates.html">Gold Rates</a>
         <a href="./categories.html">Categories</a>
         <a href="./discounts.html">Discounts</a>
         <a href="./products.html">Products</a>
+        <a href="./heroes.html">Heroes</a>
         <a href="./settings.html">Settings</a>
-        <a href="#" onclick="localStorage.removeItem('alankrit_admin_auth'); window.location.href='./login.html'">Logout</a>
+        <a href="#" onclick="localStorage.removeItem('alankrit_admin_auth'); window.location.href='/account.html'">Logout</a>
       </nav>
     </aside>
     <main class="admin-content">

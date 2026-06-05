@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Custom Orders | Alankrit Admin</title>
+  <link rel="stylesheet" href="./admin.css">
+  <script>
+    (function() {
+      const token = localStorage.getItem('alankrit_admin_auth');
+      let isAdmin = false;
+      if (token) {
+        try {
+          const base64Url = token.split('.')[1];
+          const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+          const payload = JSON.parse(window.atob(base64));
+          if (payload && payload.role === 'admin') {
+            isAdmin = true;
+          }
+        } catch (e) {}
+      }
+      if (!isAdmin) {
+        window.location.href = '/account.html';
+      }
+    })();
+  </script>
+  <style>
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: var(--spacing-4);
+    }
+    .modal-content {
+      background: var(--color-white);
+      max-width: 600px;
+      width: 100%;
+      padding: var(--spacing-8);
+      border-radius: 2px;
+      border: 1px solid var(--color-border);
+      position: relative;
+    }
+    .modal-close {
+      position: absolute;
+      top: var(--spacing-4);
+      right: var(--spacing-4);
+      cursor: pointer;
+      font-size: 20px;
+      font-weight: 500;
+    }
+    tr.clickable-row {
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    tr.clickable-row:hover {
+      background: var(--color-ivory-dark) !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="admin-layout">
+    <aside class="admin-sidebar">
+      <h2 class="text-xl serif">Alankrit Admin</h2>
+      <nav class="admin-nav">
+        <a href="./dashboard.html">Dashboard</a>
+        <a href="./orders.html">Orders</a>
+        <a href="./content.html">Customers</a>
+        <a href="./custom-orders.html" class="active">Custom Orders</a>
+        <a href="./gold-rates.html">Gold Rates</a>
+        <a href="./categories.html">Categories</a>
+        <a href="./discounts.html">Discounts</a>
+        <a href="./products.html">Products</a>
+        <a href="./heroes.html">Heroes</a>
+        <a href="./settings.html">Settings</a>
+        <a href="#" onclick="localStorage.removeItem('alankrit_admin_auth'); window.location.href='/account.html'">Logout</a>
+      </nav>
+    </aside>
+    <main class="admin-content">
+      <div class="mb-8">
+        <h1 class="text-3xl">Custom Orders</h1>
+        <p class="text-sm text-muted mt-1">Review and manage bespoke "Make to Order" jewellery inquiries.</p>
+      </div>
+
+      <table class="w-full text-left border-collapse" style="background:var(--color-white)">
+        <thead>
+          <tr style="border-bottom:2px solid var(--color-border)">
+            <th class="p-4 font-medium">Customer Name</th>
+            <th class="p-4 font-medium">Item Type</th>
+            <th class="p-4 font-medium">Budget Range</th>
+            <th class="p-4 font-medium">Inquiry Date</th>
+            <th class="p-4 font-medium">Status</th>
+          </tr>
+        </thead>
+        <tbody id="inquiriesTableBody">
+          <tr>
+            <td colspan="5" class="p-4 text-center text-muted">Loading inquiries...</td>
+          </tr>
+        </tbody>
+      </table>
+    </main>
+  </div>
+
+  <!-- Detail Modal -->
+  <div id="detailModal" class="modal">
+    <div class="modal-content">
+      <span class="modal-close" onclick="closeModal()">&times;</span>
+      <h2 class="text-2xl serif mb-6" id="modalTitle">Inquiry Details</h2>
+      <div class="grid grid-cols-2 gap-4 text-sm mb-6">
+        <div>
+          <h4 class="text-xs text-muted">Customer Details</h4>
+          <p class="font-medium mt-1" id="modalName"></p>
+          <p id="modalEmail"></p>
+          <p id="modalPhone"></p>
+        </div>
+        <div>
+          <h4 class="text-xs text-muted">Inquiry Specifics</h4>
+          <p class="font-medium mt-1" id="modalItemType"></p>
+          <p id="modalOccasion"></p>
+          <p id="modalBudget"></p>
+        </div>
+      </div>
+      <div class="mb-6">
+        <h4 class="text-xs text-muted">Description</h4>
+        <p class="text-sm mt-1" id="modalDescription" style="white-space: pre-wrap; background: var(--color-ivory-dark); padding: var(--spacing-4); border-radius: 2px; line-height: 1.6;"></p>
+      </div>
+      <div id="modalImageContainer" class="mb-2" style="display:none">
+        <h4 class="text-xs text-muted mb-2">Reference Image</h4>
+        <a id="modalImageLink" href="#" target="_blank">
+          <img id="modalImage" src="" alt="Reference Image" style="max-height: 200px; width: auto; border: 1px solid var(--color-border); border-radius: 2px;">
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    const API_URL = (window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1')
+      ? 'https://alankrit-backend-production.up.railway.app/api'
+      : 'http://localhost:3001/api';
+
+    let customOrders = [];
+
+    function getAuthToken() {
+      return localStorage.getItem('alankrit_admin_auth');
+    }
+
+    async function loadInquiries() {
+      try {
+        const res = await fetch(`${API_URL}/custom-orders`, {
+          headers: {
+            'Authorization': `Bearer ${getAuthToken()}`
+          }
+        });
+        const result = await res.json();
+        if (result.success && result.data) {
+          customOrders = result.data;
+          renderTable();
+        } else {
+          document.getElementById('inquiriesTableBody').innerHTML = `<tr><td colspan="5" class="p-4 text-center text-muted">${result.error || 'Failed to load inquiries'}</td></tr>`;
+        }
+      } catch (err) {
+        console.error('Failed to load custom orders:', err);
+        document.getElementById('inquiriesTableBody').innerHTML = '<tr><td colspan="5" class="p-4 text-center text-muted">Connection failed</td></tr>';
+      }
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById('inquiriesTableBody');
+      if (customOrders.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" class="p-4 text-center text-muted">No custom order inquiries found.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = customOrders.map((o, idx) => `
+        <tr class="clickable-row style="border-bottom:1px solid var(--color-border)" onclick="openInquiry(${idx}, event)">
+          <td class="p-4 font-medium">${escapeHtml(o.name)}</td>
+          <td class="p-4">${escapeHtml(o.itemType)}</td>
+          <td class="p-4">${escapeHtml(o.budgetRange)}</td>
+          <td class="p-4">${new Date(o.createdAt).toLocaleDateString()}</td>
+          <td class="p-4" onclick="event.stopPropagation()">
+            <select class="input" style="padding:4px; max-width:140px; background:var(--color-white);" onchange="updateInquiryStatus('${o.id}', this.value)">
+              <option value="new" ${o.status === 'new' ? 'selected' : ''}>New</option>
+              <option value="in-discussion" ${o.status === 'in-discussion' ? 'selected' : ''}>In Discussion</option>
+              <option value="quoted" ${o.status === 'quoted' ? 'selected' : ''}>Quoted</option>
+              <option value="confirmed" ${o.status === 'confirmed' ? 'selected' : ''}>Confirmed</option>
+              <option value="completed" ${o.status === 'completed' ? 'selected' : ''}>Completed</option>
+            </select>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    window.updateInquiryStatus = async function(id, status) {
+      try {
+        const res = await fetch(`${API_URL}/custom-orders/${id}`, {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${getAuthToken()}`
+          },
+          body: JSON.stringify({ status })
+        });
+        const result = await res.json();
+        if (!result.success) {
+          alert(result.error || 'Failed to update status');
+          loadInquiries();
+        } else {
+          const idx = customOrders.findIndex(x => x.id === id);
+          if (idx !== -1) {
+            customOrders[idx].status = status;
+          }
+        }
+      } catch (err) {
+        console.error('Failed to update status:', err);
+        alert('Network error');
+      }
+    };
+
+    window.openInquiry = function(idx, event) {
+      const order = customOrders[idx];
+      if (!order) return;
+
+      document.getElementById('modalName').textContent = order.name;
+      document.getElementById('modalEmail').textContent = order.email;
+      document.getElementById('modalPhone').textContent = order.phone;
+      document.getElementById('modalItemType').textContent = `Type: ${order.itemType}`;
+      document.getElementById('modalOccasion').textContent = `Occasion: ${order.occasion || 'None'}`;
+      document.getElementById('modalBudget').textContent = `Budget: ${order.budgetRange}`;
+      document.getElementById('modalDescription').textContent = order.description;
+
+      const imgContainer = document.getElementById('modalImageContainer');
+      if (order.referenceImage) {
+        document.getElementById('modalImage').src = order.referenceImage;
+        document.getElementById('modalImageLink').href = order.referenceImage;
+        imgContainer.style.display = 'block';
+      } else {
+        imgContainer.style.display = 'none';
+      }
+
+      document.getElementById('detailModal').style.display = 'flex';
+    };
+
+    window.closeModal = function() {
+      document.getElementById('detailModal').style.display = 'none';
+    };
+
+    window.onclick = function(event) {
+      const modal = document.getElementById('detailModal');
+      if (event.target === modal) {
+        modal.style.display = 'none';
+      }
+    };
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+    }
+
+    loadInquiries();
+  </script>
+</body>
+</html>

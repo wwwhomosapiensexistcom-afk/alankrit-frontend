@@ -116,7 +116,10 @@ export const Store = {
   },
 
   getGoldRates() {
-    return JSON.parse(localStorage.getItem(KEYS.GOLD_RATES)) || { rate24k: 7300, rate9k: 2737 };
+    const rates = JSON.parse(localStorage.getItem(KEYS.GOLD_RATES)) || { rate24k: 7300, rate9k: 2737, rate14k: 4258, rate18k: 5475 };
+    if (rates.rate14k === undefined) rates.rate14k = 4258;
+    if (rates.rate18k === undefined) rates.rate18k = 5475;
+    return rates;
   },
 
   getTiers9k() {

@@ -3,11 +3,25 @@
 <head>
   <meta charset="UTF-8">
   <title>Manage Gold Rates | Alankrit Admin</title>
-  <link rel="stylesheet" href="../src/css/style.css">
-  <script type="module">
-    if(!localStorage.getItem('alankrit_admin_auth')) {
-      window.location.href = './login.html';
-    }
+  <link rel="stylesheet" href="./admin.css">
+  <script>
+    (function() {
+      const token = localStorage.getItem('alankrit_admin_auth');
+      let isAdmin = false;
+      if (token) {
+        try {
+          const base64Url = token.split('.')[1];
+          const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+          const payload = JSON.parse(window.atob(base64));
+          if (payload && payload.role === 'admin') {
+            isAdmin = true;
+          }
+        } catch (e) {}
+      }
+      if (!isAdmin) {
+        window.location.href = '/account.html';
+      }
+    })();
   </script>
 </head>
 <body>
@@ -16,12 +30,16 @@
       <h2 class="text-xl serif">Alankrit Admin</h2>
       <nav class="admin-nav">
         <a href="./dashboard.html">Dashboard</a>
-        <a href="./gold-rates.html" style="color:var(--color-white)">Gold Rates</a>
+        <a href="./orders.html">Orders</a>
+        <a href="./content.html">Customers</a>
+        <a href="./custom-orders.html">Custom Orders</a>
+        <a href="./gold-rates.html" class="active">Gold Rates</a>
         <a href="./categories.html">Categories</a>
         <a href="./discounts.html">Discounts</a>
         <a href="./products.html">Products</a>
+        <a href="./heroes.html">Heroes</a>
         <a href="./settings.html">Settings</a>
-        <a href="#" onclick="localStorage.removeItem('alankrit_admin_auth'); window.location.href='./login.html'">Logout</a>
+        <a href="#" onclick="localStorage.removeItem('alankrit_admin_auth'); window.location.href='/account.html'">Logout</a>
       </nav>
     </aside>
     <main class="admin-content">
@@ -30,17 +48,20 @@
       <div style="max-width: 500px">
         <form id="rateForm" class="flex flex-col gap-4">
           <div>
-            <label class="text-sm text-muted">24K Gold Rate (₹ / Gram)</label>
-            <input type="number" id="rate24k" class="input mt-2" required step="any" style="font-size: 2rem; padding: var(--spacing-4)">
-          </div>
-          
-          <div class="mt-4">
-            <div style="background:var(--color-ivory-dark); padding:var(--spacing-4)">
-              <label class="text-xs text-muted block mb-2">9K Gold Rate (Calculated 37.5%)</label>
-              <span id="display9k" class="text-xl">₹0</span>
-            </div>
+            <label class="text-sm text-muted">9K Gold Rate (₹ per gram)</label>
+            <input type="number" id="rate9k" class="input mt-2" required step="any" style="font-size: 1.5rem; padding: var(--spacing-3)">
           </div>
 
+          <div>
+            <label class="text-sm text-muted">14K Gold Rate (₹ per gram)</label>
+            <input type="number" id="rate14k" class="input mt-2" required step="any" style="font-size: 1.5rem; padding: var(--spacing-3)">
+          </div>
+
+          <div>
+            <label class="text-sm text-muted">18K Gold Rate (₹ per gram)</label>
+            <input type="number" id="rate18k" class="input mt-2" required step="any" style="font-size: 1.5rem; padding: var(--spacing-3)">
+          </div>
+          
           <button type="submit" class="btn mt-4 w-full">Update Global Rates</button>
         </form>
         <p class="text-xs text-muted mt-4">Last Updated: <span id="lastUpdated"></span></p>
@@ -51,32 +72,26 @@
     import { Store } from '../src/js/store.js';
     Store.init();
     
-    const input24k = document.getElementById('rate24k');
-    const display9k = document.getElementById('display9k');
+    const input9k = document.getElementById('rate9k');
+    const input14k = document.getElementById('rate14k');
+    const input18k = document.getElementById('rate18k');
     const lastUpdatedLabel = document.getElementById('lastUpdated');
 
     function loadRates() {
       const rates = Store.getGoldRates();
-      input24k.value = rates.rate24k;
-      updateDisplays();
-      lastUpdatedLabel.textContent = new Date(rates.lastUpdated).toLocaleString();
+      input9k.value = rates.rate9k || '';
+      input14k.value = rates.rate14k || '';
+      input18k.value = rates.rate18k || '';
+      lastUpdatedLabel.textContent = rates.lastUpdated ? new Date(rates.lastUpdated).toLocaleString() : new Date().toLocaleString();
     }
-
-    function updateDisplays() {
-      const val24k = parseFloat(input24k.value) || 0;
-      const val9k = (val24k * 0.375).toFixed(0);
-      display9k.textContent = '₹' + val9k;
-    }
-
-    input24k.addEventListener('input', updateDisplays);
 
     document.getElementById('rateForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const val24k = parseFloat(input24k.value);
       
       const newRates = {
-        rate24k: val24k,
-        rate9k: parseFloat((val24k * 0.375).toFixed(0))
+        rate9k: parseFloat(input9k.value),
+        rate14k: parseFloat(input14k.value),
+        rate18k: parseFloat(input18k.value)
       };
 
       try {

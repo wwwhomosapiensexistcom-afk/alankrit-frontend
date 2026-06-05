@@ -6,7 +6,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Page Not Found — Alankrit by RAK</title>
   <meta name="description" content="This page doesn't exist." />
+  <meta property="og:title" content="Page Not Found — Alankrit by RAK" />
+  <meta property="og:description" content="This page doesn't exist." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://alankritbyrak.com/404.html" />
+  <meta property="og:image" content="https://alankritbyrak.com/images/og-image-placeholder.jpg" />
   <link rel="stylesheet" href="./src/css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css"/>
   <style>
     .notfound-wrap {
       min-height: 100vh;
@@ -43,10 +49,19 @@
   </style>
 </head>
 <body style="background: var(--color-charcoal);">
-  <div class="notfound-wrap">
+  <div class="notfound-wrap" data-aos="fade-up">
     <div class="notfound-code">404</div>
     <div class="notfound-message">This page doesn't exist.</div>
     <a href="/index.html" class="btn btn-outline" style="border-color: var(--color-white); color: var(--color-white);">Back to Home</a>
   </div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
+  <script>
+    AOS.init({
+      duration: 700,
+      easing: 'ease-out-quart',
+      once: true,
+      offset: 60
+    });
+  </script>
 </body>
 </html>

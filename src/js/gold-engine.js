@@ -31,9 +31,19 @@ export const GoldEngine = {
   calculatePrice(product, extraDiscount = 0) {
     const rates = Store.getGoldRates();
     let currentRate = 0;
-    
-    // Determine which rate to use (Now purely 9K)
-    currentRate = parseFloat(rates.rate9k);
+    // Determine which rate to use dynamically based on product gold purity
+    const type = (product.goldType || '9k').toLowerCase();
+    if (type === '9k') {
+      currentRate = parseFloat(rates.rate9k) || 2737;
+    } else if (type === '14k') {
+      currentRate = parseFloat(rates.rate14k) || 4258;
+    } else if (type === '18k') {
+      currentRate = parseFloat(rates.rate18k) || 5475;
+    } else if (type === '24k') {
+      currentRate = parseFloat(rates.rate24k) || 7300;
+    } else {
+      currentRate = parseFloat(rates.rate9k) || 2737;
+    }
 
     const weight = parseFloat(product.weightGrams);
     let makingCharge = parseFloat(product.makingCharge) || 0;

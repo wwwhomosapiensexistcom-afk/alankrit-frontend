@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Make to Order — Alankrit by RAK</title>
+  <meta name="description" content="Bespoke jewellery crafted only for you. Tell us your design idea and we will bring it to life in solid 9K gold." />
+  <meta property="og:title" content="Make to Order — Alankrit by RAK" />
+  <meta property="og:description" content="Bespoke jewellery crafted only for you. Tell us your design idea and we will bring it to life in solid 9K gold." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://alankritbyrak.com/make-to-order.html" />
+  <meta property="og:image" content="https://alankritbyrak.com/images/og-image-placeholder.jpg" />
+  <link rel="stylesheet" href="./src/css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css"/>
+  <style>
+    .mto-hero {
+      background: var(--color-charcoal);
+      color: var(--color-white);
+      padding: var(--spacing-24) 0;
+      text-align: center;
+    }
+    .mto-hero h1 {
+      color: var(--color-white);
+      font-size: 48px;
+      font-weight: 300;
+      letter-spacing: 0.02em;
+    }
+    .mto-hero p {
+      font-family: var(--font-sans);
+      color: rgba(255, 255, 255, 0.7);
+      font-size: 14px;
+      max-width: 500px;
+      margin: var(--spacing-4) auto 0;
+      line-height: 1.6;
+    }
+    .form-container {
+      max-width: 650px;
+      margin: var(--spacing-16) auto;
+      padding: 0 var(--spacing-4);
+    }
+    .step-indicator {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: var(--spacing-8);
+      position: relative;
+    }
+    .step-indicator::before {
+      content: '';
+      position: absolute;
+      top: 50%; left: 0; right: 0;
+      height: 1px;
+      background: var(--color-border);
+      z-index: 1;
+      transform: translateY(-50%);
+    }
+    .indicator-node {
+      width: 32px;
+      height: 32px;
+      background: var(--color-white);
+      border: 1px solid var(--color-border);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 500;
+      z-index: 2;
+      transition: all 0.3s ease;
+    }
+    .indicator-node.active {
+      border-color: var(--color-charcoal);
+      background: var(--color-charcoal);
+      color: var(--color-white);
+    }
+    .indicator-node.completed {
+      border-color: var(--color-charcoal);
+      background: var(--color-white);
+      color: var(--color-charcoal);
+    }
+    .form-step {
+      display: none;
+    }
+    .form-step.active {
+      display: block;
+    }
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--spacing-4);
+      margin-top: var(--spacing-6);
+    }
+    @media (max-width: 600px) {
+      .options-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    .option-card {
+      border: 1px solid var(--color-border);
+      background: var(--color-white);
+      padding: var(--spacing-6) var(--spacing-4);
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: var(--spacing-2);
+    }
+    .option-card:hover {
+      border-color: var(--color-charcoal);
+    }
+    .option-card.selected {
+      border-color: var(--color-charcoal);
+      background: var(--color-ivory-dark);
+    }
+    .option-card input {
+      display: none;
+    }
+    .option-icon {
+      font-size: 24px;
+    }
+    .option-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      font-weight: 500;
+    }
+    .upload-drag-zone {
+      border: 1px dashed var(--color-border);
+      background: var(--color-white);
+      padding: var(--spacing-6);
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    .upload-drag-zone:hover {
+      border-color: var(--color-charcoal);
+      background: var(--color-ivory-dark);
+    }
+    .image-preview-wrap {
+      margin-top: var(--spacing-4);
+      display: none;
+      position: relative;
+      display: inline-block;
+    }
+    .image-preview-wrap img {
+      max-height: 120px;
+      border: 1px solid var(--color-border);
+    }
+    .image-preview-remove {
+      position: absolute;
+      top: -8px; right: -8px;
+      background: var(--color-charcoal);
+      color: var(--color-white);
+      width: 20px; height: 20px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      cursor: pointer;
+    }
+    .success-box {
+      text-align: center;
+      padding: var(--spacing-8) 0;
+    }
+    .success-icon {
+      font-size: 40px;
+      color: var(--color-charcoal);
+      margin-bottom: var(--spacing-4);
+    }
+    .btn-wrap {
+      display: flex;
+      justify-content: space-between;
+      margin-top: var(--spacing-8);
+    }
+  </style>
+</head>
+<body>
+  <!-- Strict Flat Trust Bar -->
+  <div class="trust-bar">
+    <div class="container flex justify-between">
+      <span>100% BIS Hallmarked</span>
+      <span>Manufacturer Direct Pricing</span>
+      <span>Secure Insured Shipping</span>
+    </div>
+  </div>
+
+  <header>
+    <div class="container header-inner">
+      <a href="/" class="logo-wrap">
+        <div class="logo">ALANKRIT</div>
+        <div class="logo-sub">by RAK</div>
+      </a>
+      <nav class="nav-links">
+        <a href="/">Home</a>
+        <a href="/shop.html">Shop Collection</a>
+        <a href="/make-to-order.html" class="active">Make to Order</a>
+      </nav>
+
+      <div class="nav-links" style="position: relative;">
+        <a href="/account.html" id="accountLink">Account</a>
+        <div id="accountDropdown" class="glass" style="display:none; position:absolute; top:100%; right:0; padding:20px; width:180px; text-align:left; border-radius:var(--radius-sm); z-index:100;">
+          <div style="display:flex; align-items:center; gap:10px; margin-bottom:12px;">
+            <div id="accountAvatar" style="width:30px; height:30px; border-radius:50%; background:var(--color-charcoal); color:white; display:flex; align-items:center; justify-content:center; font-weight:bold;">A</div>
+            <p id="accountGreeting" style="font-weight:600; font-size:14px; color:var(--color-charcoal);"></p>
+          </div>
+          <a href="/account.html" style="display:block; margin-bottom:8px; font-size:12px;" onclick="sessionStorage.setItem('rak_tab','orders')">My Orders</a>
+          <a href="/account.html" style="display:block; margin-bottom:8px; font-size:12px;" onclick="sessionStorage.setItem('rak_tab','wishlist')">My Wishlist</a>
+          <a href="/account.html" style="display:block; margin-bottom:12px; font-size:12px;" onclick="sessionStorage.setItem('rak_tab','details')">Account Details</a>
+          <div style="height:1px; background:var(--color-border); margin-bottom:12px;"></div>
+          <a href="#" id="logoutBtnHeader" style="display:block; color:#D32F2F; font-size:12px;">Logout</a>
+        </div>
+        <a href="/cart.html" style="margin-left:15px;" id="cartLink">Cart (<span id="cartCount">0</span>)</a>
+      </div>
+      <button class="hamburger-btn" id="mobileMenuBtn" style="display: none;">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Mobile Fullscreen Menu Overlay -->
+  <div class="mobile-menu-overlay" id="mobileMenuOverlay">
+    <div class="mobile-menu-inner">
+      <a href="/">Home</a>
+      <a href="/shop.html">Shop Collection</a>
+      <a href="/make-to-order.html">Make to Order</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact Us</a>
+      <a href="/account.html">Account</a>
+      <a href="/cart.html">Cart</a>
+    </div>
+  </div>
+
+  <main>
+    <!-- MTO Hero Banner -->
+    <section class="mto-hero">
+      <div class="container">
+        <h1 class="serif italic">Crafted for You, Only.</h1>
+        <p>Every piece we've made for others began as an idea. Tell us yours.</p>
+      </div>
+    </section>
+
+    <!-- Multi-step Form Section -->
+    <section class="form-container">
+      <!-- Step Nodes -->
+      <div class="step-indicator">
+        <div class="indicator-node active" id="ind-1">1</div>
+        <div class="indicator-node" id="ind-2">2</div>
+        <div class="indicator-node" id="ind-3">3</div>
+      </div>
+
+      <!-- Main Form -->
+      <form id="mtoInquiryForm" class="flex flex-col gap-6">
+        
+        <!-- STEP 1: Category Selection -->
+        <div class="form-step active" id="step-1" data-aos="fade-up">
+          <h2 class="serif text-2xl text-center mb-2">What are you looking for?</h2>
+          <p class="text-sm text-muted text-center mb-6">Select the type of jewellery you wish to customize.</p>
+          
+          <div class="options-grid">
+            <div class="option-card" onclick="selectItemType('Ring', this)">
+              <span class="option-icon">💍</span>
+              <span class="option-label">Ring</span>
+            </div>
+            <div class="option-card" onclick="selectItemType('Necklace', this)">
+              <span class="option-icon">📿</span>
+              <span class="option-label">Necklace</span>
+            </div>
+            <div class="option-card" onclick="selectItemType('Earrings', this)">
+              <span class="option-icon">💎</span>
+              <span class="option-label">Earrings</span>
+            </div>
+            <div class="option-card" onclick="selectItemType('Bracelet', this)">
+              <span class="option-icon">✨</span>
+              <span class="option-label">Bracelet</span>
+            </div>
+            <div class="option-card" onclick="selectItemType('Bangle', this)">
+              <span class="option-icon">💫</span>
+              <span class="option-label">Bangle</span>
+            </div>
+            <div class="option-card" onclick="selectItemType('Something Else', this)">
+              <span class="option-icon">✦</span>
+              <span class="option-label">Something else</span>
+            </div>
+          </div>
+          <input type="hidden" id="itemTypeVal" required />
+
+          <div class="btn-wrap" style="justify-content: flex-end;">
+            <button type="button" class="btn" onclick="nextStep(2)">Continue</button>
+          </div>
+        </div>
+
+        <!-- STEP 2: Detail Inputs -->
+        <div class="form-step" id="step-2">
+          <h2 class="serif text-2xl text-center mb-2">Tell us more</h2>
+          <p class="text-sm text-muted text-center mb-6">Give us the design details and specifications.</p>
+          
+          <div class="flex flex-col gap-4">
+            <div>
+              <label class="text-xs text-muted block mb-2">Occasion (Optional)</label>
+              <input type="text" id="occasion" class="input" placeholder="e.g. Wedding, Anniversary, Self-care" />
+            </div>
+
+            <div>
+              <label class="text-xs text-muted block mb-2">Approximate Budget Range *</label>
+              <select id="budgetRange" class="input" style="background:var(--color-white);" required>
+                <option value="" disabled selected>Select a range</option>
+                <option value="₹5,000–₹15,000">₹5,000–₹15,000</option>
+                <option value="₹15,000–₹30,000">₹15,000–₹30,000</option>
+                <option value="₹30,000–₹60,000">₹30,000–₹60,000</option>
+                <option value="₹60,000+">₹60,000+</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="text-xs text-muted block mb-2">Describe what you have in mind *</label>
+              <textarea id="description" class="input" rows="4" placeholder="Describe layout, metal finish, stones, or design preferences..." required style="resize:vertical;"></textarea>
+            </div>
+
+            <div>
+              <label class="text-xs text-muted block mb-2">Reference Image (Optional)</label>
+              <div class="upload-drag-zone" onclick="document.getElementById('refImageInput').click()">
+                <p class="text-sm text-muted" id="uploadText">Click to browse reference sketch or photo</p>
+                <input type="file" id="refImageInput" accept=".jpg,.jpeg,.png,.webp" style="display:none;" onchange="handleFileSelect(this)" />
+              </div>
+              <div class="image-preview-wrap" id="previewWrap">
+                <span class="image-preview-remove" onclick="removeSelectedFile()">&times;</span>
+                <img id="imagePreview" src="" alt="File Preview">
+              </div>
+            </div>
+          </div>
+
+          <div class="btn-wrap">
+            <button type="button" class="btn btn-outline" style="border-color:var(--color-charcoal); color:var(--color-charcoal);" onclick="prevStep(1)">Back</button>
+            <button type="button" class="btn" onclick="nextStep(3)">Continue</button>
+          </div>
+        </div>
+
+        <!-- STEP 3: Client Details -->
+        <div class="form-step" id="step-3">
+          <h2 class="serif text-2xl text-center mb-2">Your details</h2>
+          <p class="text-sm text-muted text-center mb-6">How can we reach you to finalize your design?</p>
+          
+          <div class="flex flex-col gap-4">
+            <div>
+              <label class="text-xs text-muted block mb-2">Full Name *</label>
+              <input type="text" id="fullName" class="input" placeholder="Enter your full name" required />
+            </div>
+
+            <div>
+              <label class="text-xs text-muted block mb-2">Phone Number *</label>
+              <input type="tel" id="phoneNumber" class="input" placeholder="e.g. +91 XXXXX XXXXX" required />
+            </div>
+
+            <div>
+              <label class="text-xs text-muted block mb-2">Email Address *</label>
+              <input type="email" id="emailAddress" class="input" placeholder="e.g. name@domain.com" required />
+            </div>
+          </div>
+
+          <div class="btn-wrap">
+            <button type="button" class="btn btn-outline" style="border-color:var(--color-charcoal); color:var(--color-charcoal);" onclick="prevStep(2)">Back</button>
+            <button type="submit" class="btn" id="submitBtn">Submit Request</button>
+          </div>
+        </div>
+
+        <!-- STEP 4: Success State -->
+        <div class="form-step" id="step-success">
+          <div class="success-box">
+            <div class="success-icon">✓</div>
+            <h2 class="serif text-3xl mb-2">Design Inquiry Submitted</h2>
+            <p class="text-sm text-muted mb-8" style="max-width: 420px; margin: 0 auto; line-height: 1.6;">
+              Thank you for trusting us with your custom request. We'll review your details and reach out within 24 hours.
+            </p>
+            
+            <div class="flex flex-col gap-4 items-center">
+              <a href="https://wa.me/919150873583" target="_blank" class="btn btn-outline" style="background:#25D366; color:white; border-color:#25D366; gap: 8px;">
+                Chat via WhatsApp
+              </a>
+              <a href="/shop.html" class="btn btn-outline" style="border-color:var(--color-charcoal); color:var(--color-charcoal);">Explore Collection</a>
+            </div>
+          </div>
+        </div>
+
+      </form>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-columns">
+      <div class="logo-wrap">
+        <div class="logo" style="color: var(--color-white);">ALANKRIT</div>
+        <div class="logo-sub" style="color: rgba(255,255,255,0.5);">by RAK</div>
+      </div>
+      <div class="footer-nav">
+        <a href="/shop.html">Shop</a>
+        <a href="/about.html">About</a>
+        <a href="/contact.html">Contact Us</a>
+        <a href="/size-guide.html">Size Guide</a>
+        <a href="/care-guide.html">Care Guide</a>
+      </div>
+      <div class="text-right" style="font-size: 11px; letter-spacing: 0.1em; color: rgba(255,255,255,0.4);">
+        COIMBATORE, INDIA &copy; 2026
+      </div>
+    </div>
+  </footer>
+
+  <script type="module">
+    import { Store } from './src/js/store.js';
+    import { isCustomerLoggedIn, getStoredCustomer, logoutCustomer } from './src/js/api.js';
+
+    const API_URL = (window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1')
+      ? 'https://alankrit-backend-production.up.railway.app/api'
+      : 'http://localhost:3001/api';
+
+    // Header Login logic
+    const customer = isCustomerLoggedIn() ? getStoredCustomer() : null;
+    if (customer) {
+      const drop = document.getElementById('accountDropdown');
+      const avatar = document.getElementById('accountAvatar');
+      const greet = document.getElementById('accountGreeting');
+      const link = document.getElementById('accountLink');
+      
+      avatar.textContent = customer.name.charAt(0).toUpperCase();
+      greet.textContent = `Hi, ${customer.name.split(' ')[0]}`;
+      
+      link.onclick = (e) => {
+        e.preventDefault();
+        drop.style.display = drop.style.display === 'none' ? 'block' : 'none';
+      };
+      
+      document.getElementById('logoutBtnHeader').onclick = async (e) => {
+        e.preventDefault();
+        await logoutCustomer();
+        window.location.reload();
+      };
+      
+      // Auto-populate Step 3 details if user logged in
+      document.getElementById('fullName').value = customer.name || '';
+      document.getElementById('emailAddress').value = customer.email || '';
+      document.getElementById('phoneNumber').value = customer.phone || '';
+    }
+
+    Store.init();
+
+    const cart = Store.getCart();
+    document.getElementById('cartCount').textContent = cart.reduce((acc, curr) => acc + curr.quantity, 0);
+
+    // Mobile Menu Toggle
+    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    const mobileMenuOverlay = document.getElementById('mobileMenuOverlay');
+    if (mobileMenuBtn && mobileMenuOverlay) {
+      mobileMenuBtn.addEventListener('click', () => {
+        mobileMenuBtn.classList.toggle('active');
+        mobileMenuOverlay.classList.toggle('active');
+        document.body.style.overflow = mobileMenuOverlay.classList.contains('active') ? 'hidden' : '';
+      });
+    }
+
+    // Step Transition Logic
+    let currentStep = 1;
+    let selectedFile = null;
+
+    window.selectItemType = function(type, card) {
+      document.getElementById('itemTypeVal').value = type;
+      const cards = document.querySelectorAll('.option-card');
+      cards.forEach(c => c.classList.remove('selected'));
+      card.classList.add('selected');
+    };
+
+    window.nextStep = function(step) {
+      if (step === 2) {
+        const type = document.getElementById('itemTypeVal').value;
+        if (!type) {
+          alert('Please select what type of jewellery you are looking for.');
+          return;
+        }
+      }
+      if (step === 3) {
+        const budget = document.getElementById('budgetRange').value;
+        const desc = document.getElementById('description').value;
+        if (!budget || !desc) {
+          alert('Please specify your budget range and describe what you have in mind.');
+          return;
+        }
+      }
+
+      document.querySelectorAll('.form-step').forEach(s => s.classList.remove('active'));
+      document.getElementById(`step-${step}`).classList.add('active');
+      
+      // Update indicators
+      document.getElementById('ind-1').className = 'indicator-node' + (step >= 1 ? (step === 1 ? ' active' : ' completed') : '');
+      document.getElementById('ind-2').className = 'indicator-node' + (step >= 2 ? (step === 2 ? ' active' : ' completed') : '');
+      document.getElementById('ind-3').className = 'indicator-node' + (step >= 3 ? (step === 3 ? ' active' : ' completed') : '');
+      
+      currentStep = step;
+      window.scrollTo(0, 0);
+    };
+
+    window.prevStep = function(step) {
+      document.querySelectorAll('.form-step').forEach(s => s.classList.remove('active'));
+      document.getElementById(`step-${step}`).classList.add('active');
+      
+      document.getElementById('ind-1').className = 'indicator-node' + (step >= 1 ? (step === 1 ? ' active' : ' completed') : '');
+      document.getElementById('ind-2').className = 'indicator-node' + (step >= 2 ? (step === 2 ? ' active' : ' completed') : '');
+      document.getElementById('ind-3').className = 'indicator-node' + (step >= 3 ? (step === 3 ? ' active' : ' completed') : '');
+      
+      currentStep = step;
+      window.scrollTo(0, 0);
+    };
+
+    // File Preview Logic
+    window.handleFileSelect = function(input) {
+      if (input.files && input.files[0]) {
+        const file = input.files[0];
+        selectedFile = file;
+        
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          document.getElementById('imagePreview').src = e.target.result;
+          document.getElementById('previewWrap').style.display = 'inline-block';
+          document.getElementById('uploadText').textContent = file.name;
+        };
+        reader.readAsDataURL(file);
+      }
+    };
+
+    window.removeSelectedFile = function() {
+      selectedFile = null;
+      document.getElementById('refImageInput').value = '';
+      document.getElementById('previewWrap').style.display = 'none';
+      document.getElementById('uploadText').textContent = 'Click to browse reference sketch or photo';
+    };
+
+    // Form Submission Logic
+    const form = document.getElementById('mtoInquiryForm');
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const submitBtn = document.getElementById('submitBtn');
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Submitting...';
+
+      const formData = new FormData();
+      formData.append('itemType', document.getElementById('itemTypeVal').value);
+      formData.append('occasion', document.getElementById('occasion').value);
+      formData.append('budgetRange', document.getElementById('budgetRange').value);
+      formData.append('description', document.getElementById('description').value);
+      formData.append('name', document.getElementById('fullName').value);
+      formData.append('phone', document.getElementById('phoneNumber').value);
+      formData.append('email', document.getElementById('emailAddress').value);
+      
+      if (selectedFile) {
+        formData.append('referenceImage', selectedFile);
+      }
+
+      try {
+        const res = await fetch(`${API_URL}/custom-orders`, {
+          method: 'POST',
+          body: formData
+        });
+        const result = await res.json();
+        
+        if (result.success) {
+          document.querySelectorAll('.form-step').forEach(s => s.classList.remove('active'));
+          document.getElementById('step-success').classList.add('active');
+          document.querySelector('.step-indicator').style.display = 'none';
+        } else {
+          alert(result.error || 'Failed to submit design inquiry');
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Submit Request';
+        }
+      } catch (err) {
+        console.error('Submission failed:', err);
+        alert('Network connection error. Please try again.');
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Submit Request';
+      }
+    });
+
+  </script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
+  <script>
+    AOS.init({
+      duration: 700,
+      easing: 'ease-out-quart',
+      once: true,
+      offset: 60
+    });
+  </script>
+
+  <!-- Floating WhatsApp Button -->
+  <a href="https://wa.me/919150873583" class="whatsapp-float" target="_blank" rel="noopener">
+    <span class="whatsapp-tooltip">Chat with us</span>
+    <svg viewBox="0 0 24 24" width="24" height="24">
+      <path fill="currentColor" d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.436 2.5 1.173 3.477-.07.41-.334 1.947-.367 2.138-.035.201.077.291.242.181.15-.099 1.62-.976 1.996-1.129 1.144.53 2.115.703 2.723.703 3.183 0 5.768-2.587 5.769-5.767 0-3.18-2.587-5.768-5.768-5.768zm3.626 8.351c-.156.44-.794.8-1.121.848-.316.047-.643.085-2.029-.465-1.776-.704-2.873-2.507-2.961-2.624-.088-.117-.714-.949-.714-1.805 0-.856.449-1.272.609-1.436.16-.165.352-.206.47-.206.117 0 .235.002.336.007.106.005.249-.04.391.297.146.35.498 1.208.54 1.294.043.086.064.186.007.3-.058.115-.088.187-.174.288-.087.101-.184.225-.262.307-.087.092-.178.192-.077.365.101.172.449.739.963 1.196.662.589 1.22.771 1.392.857.172.086.273.072.336-.002.063-.075.271-.316.343-.424.072-.108.144-.09.243-.054.1.036.634.298.742.353.108.054.18.082.207.127.027.045.027.262-.129.702z"/>
+    </svg>
+  </a>
+</body>
+</html>

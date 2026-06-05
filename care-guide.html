@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Care Guide — Alankrit by RAK</title>
+  <meta name="description" content="Learn how to care for your solid 9K gold jewellery to keep it looking perfect for years to come." />
+  <meta property="og:title" content="Care Guide — Alankrit by RAK" />
+  <meta property="og:description" content="Learn how to care for your solid 9K gold jewellery to keep it looking perfect for years to come." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://alankritbyrak.com/care-guide.html" />
+  <meta property="og:image" content="https://alankritbyrak.com/images/og-image-placeholder.jpg" />
+  <link rel="stylesheet" href="./src/css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css"/>
+  <style>
+    .care-layout {
+      max-width: 900px;
+      margin: var(--spacing-16) auto;
+      padding: 0 var(--spacing-4);
+    }
+    .care-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: var(--spacing-8);
+    }
+    @media (max-width: 768px) {
+      .care-grid {
+        grid-template-columns: 1fr;
+        gap: var(--spacing-6);
+      }
+    }
+    .care-item {
+      background: var(--color-white);
+      border: 1px solid var(--color-border);
+      padding: var(--spacing-8);
+      border-radius: var(--radius-sm);
+      transition: all 0.3s ease;
+    }
+    .care-item:hover {
+      border-color: var(--color-charcoal);
+    }
+    .care-item h3 {
+      font-size: 18px;
+      margin-bottom: var(--spacing-3);
+      color: var(--color-charcoal);
+    }
+    .care-item p {
+      font-size: 13px;
+      line-height: 1.7;
+      color: var(--color-charcoal-light);
+    }
+  </style>
+</head>
+<body>
+  <!-- Strict Flat Trust Bar -->
+  <div class="trust-bar">
+    <div class="container flex justify-between">
+      <span>100% BIS Hallmarked</span>
+      <span>Manufacturer Direct Pricing</span>
+      <span>Secure Insured Shipping</span>
+    </div>
+  </div>
+
+  <header>
+    <div class="container header-inner">
+      <a href="/" class="logo-wrap">
+        <div class="logo">ALANKRIT</div>
+        <div class="logo-sub">by RAK</div>
+      </a>
+      <nav class="nav-links">
+        <a href="/">Home</a>
+        <a href="/shop.html">Shop Collection</a>
+        <a href="/make-to-order.html">Make to Order</a>
+      </nav>
+
+      <div class="nav-links" style="position: relative;">
+        <a href="/account.html" id="accountLink">Account</a>
+        <div id="accountDropdown" class="glass" style="display:none; position:absolute; top:100%; right:0; padding:20px; width:180px; text-align:left; border-radius:var(--radius-sm); z-index:100;">
+          <div style="display:flex; align-items:center; gap:10px; margin-bottom:12px;">
+            <div id="accountAvatar" style="width:30px; height:30px; border-radius:50%; background:var(--color-charcoal); color:white; display:flex; align-items:center; justify-content:center; font-weight:bold;">A</div>
+            <p id="accountGreeting" style="font-weight:600; font-size:14px; color:var(--color-charcoal);"></p>
+          </div>
+          <a href="/account.html" style="display:block; margin-bottom:8px; font-size:12px;" onclick="sessionStorage.setItem('rak_tab','orders')">My Orders</a>
+          <a href="/account.html" style="display:block; margin-bottom:8px; font-size:12px;" onclick="sessionStorage.setItem('rak_tab','wishlist')">My Wishlist</a>
+          <a href="/account.html" style="display:block; margin-bottom:12px; font-size:12px;" onclick="sessionStorage.setItem('rak_tab','details')">Account Details</a>
+          <div style="height:1px; background:var(--color-border); margin-bottom:12px;"></div>
+          <a href="#" id="logoutBtnHeader" style="display:block; color:#D32F2F; font-size:12px;">Logout</a>
+        </div>
+        <a href="/cart.html" style="margin-left:15px;" id="cartLink">Cart (<span id="cartCount">0</span>)</a>
+      </div>
+      <button class="hamburger-btn" id="mobileMenuBtn" style="display: none;">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Mobile Fullscreen Menu Overlay -->
+  <div class="mobile-menu-overlay" id="mobileMenuOverlay">
+    <div class="mobile-menu-inner">
+      <a href="/">Home</a>
+      <a href="/shop.html">Shop Collection</a>
+      <a href="/make-to-order.html">Make to Order</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact Us</a>
+      <a href="/account.html">Account</a>
+      <a href="/cart.html">Cart</a>
+    </div>
+  </div>
+
+  <main class="container my-16">
+    <div class="care-layout">
+      <!-- Title -->
+      <div class="text-center mb-12" data-aos="fade-up">
+        <h1 class="serif italic text-4xl mb-4" style="font-size: 40px; font-weight: 300;">Caring for Your Gold</h1>
+        <p class="text-muted" style="max-width: 500px; margin: 0 auto; line-height: 1.6; font-size: 13px;">
+          Solid 9K gold jewellery is made to stand the test of time. Follow our simple guidelines to preserve its brilliance.
+        </p>
+      </div>
+
+      <!-- Care Cards Grid -->
+      <div class="care-grid">
+        <div class="care-item" data-aos="fade-up" data-aos-delay="0">
+          <h3 class="serif font-medium">Daily Wear</h3>
+          <p>9K gold is built for daily wear. You can shower, exercise, and sleep in your pieces without worry.</p>
+        </div>
+        
+        <div class="care-item" data-aos="fade-up" data-aos-delay="100">
+          <h3 class="serif font-medium">Cleaning</h3>
+          <p>Use a soft cloth or a gentle brush with mild soap and warm water. Avoid harsh chemicals, bleach, or ultrasonic cleaners.</p>
+        </div>
+        
+        <div class="care-item" data-aos="fade-up" data-aos-delay="200">
+          <h3 class="serif font-medium">Storage</h3>
+          <p>Store pieces separately in the pouch provided to avoid scratching. Keep away from direct sunlight and perfume.</p>
+        </div>
+        
+        <div class="care-item" data-aos="fade-up" data-aos-delay="300">
+          <h3 class="serif font-medium">Hallmark Assurance</h3>
+          <p>Every Alankrit piece carries a BIS hallmark — your guarantee of certified 9K gold purity, verified by the Government of India.</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container footer-columns">
+      <div class="logo-wrap">
+        <div class="logo" style="color: var(--color-white);">ALANKRIT</div>
+        <div class="logo-sub" style="color: rgba(255,255,255,0.5);">by RAK</div>
+      </div>
+      <div class="footer-nav">
+        <a href="/shop.html">Shop</a>
+        <a href="/about.html">About</a>
+        <a href="/contact.html">Contact Us</a>
+        <a href="/size-guide.html">Size Guide</a>
+        <a href="/care-guide.html">Care Guide</a>
+      </div>
+      <div class="text-right" style="font-size: 11px; letter-spacing: 0.1em; color: rgba(255,255,255,0.4);">
+        COIMBATORE, INDIA &copy; 2026
+      </div>
+    </div>
+  </footer>
+
+  <script type="module">
+    import { Store } from './src/js/store.js';
+    import { isCustomerLoggedIn, getStoredCustomer, logoutCustomer } from './src/js/api.js';
+
+    // Header Logic
+    const customer = isCustomerLoggedIn() ? getStoredCustomer() : null;
+    if (customer) {
+      const drop = document.getElementById('accountDropdown');
+      const avatar = document.getElementById('accountAvatar');
+      const greet = document.getElementById('accountGreeting');
+      const link = document.getElementById('accountLink');
+      
+      avatar.textContent = customer.name.charAt(0).toUpperCase();
+      greet.textContent = `Hi, ${customer.name.split(' ')[0]}`;
+      
+      link.onclick = (e) => {
+        e.preventDefault();
+        drop.style.display = drop.style.display === 'none' ? 'block' : 'none';
+      };
+      
+      document.getElementById('logoutBtnHeader').onclick = async (e) => {
+        e.preventDefault();
+        await logoutCustomer();
+        window.location.reload();
+      };
+    }
+
+    Store.init();
+
+    const cart = Store.getCart();
+    document.getElementById('cartCount').textContent = cart.reduce((acc, curr) => acc + curr.quantity, 0);
+
+    // Mobile Menu Toggle
+    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    const mobileMenuOverlay = document.getElementById('mobileMenuOverlay');
+    if (mobileMenuBtn && mobileMenuOverlay) {
+      mobileMenuBtn.addEventListener('click', () => {
+        mobileMenuBtn.classList.toggle('active');
+        mobileMenuOverlay.classList.toggle('active');
+        document.body.style.overflow = mobileMenuOverlay.classList.contains('active') ? 'hidden' : '';
+      });
+    }
+  </script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
+  <script>
+    AOS.init({
+      duration: 700,
+      easing: 'ease-out-quart',
+      once: true,
+      offset: 60
+    });
+  </script>
+
+  <!-- Floating WhatsApp Button -->
+  <a href="https://wa.me/919150873583" class="whatsapp-float" target="_blank" rel="noopener">
+    <span class="whatsapp-tooltip">Chat with us</span>
+    <svg viewBox="0 0 24 24" width="24" height="24">
+      <path fill="currentColor" d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.436 2.5 1.173 3.477-.07.41-.334 1.947-.367 2.138-.035.201.077.291.242.181.15-.099 1.62-.976 1.996-1.129 1.144.53 2.115.703 2.723.703 3.183 0 5.768-2.587 5.769-5.767 0-3.18-2.587-5.768-5.768-5.768zm3.626 8.351c-.156.44-.794.8-1.121.848-.316.047-.643.085-2.029-.465-1.776-.704-2.873-2.507-2.961-2.624-.088-.117-.714-.949-.714-1.805 0-.856.449-1.272.609-1.436.16-.165.352-.206.47-.206.117 0 .235.002.336.007.106.005.249-.04.391.297.146.35.498 1.208.54 1.294.043.086.064.186.007.3-.058.115-.088.187-.174.288-.087.101-.184.225-.262.307-.087.092-.178.192-.077.365.101.172.449.739.963 1.196.662.589 1.22.771 1.392.857.172.086.273.072.336-.002.063-.075.271-.316.343-.424.072-.108.144-.09.243-.054.1.036.634.298.742.353.108.054.18.082.207.127.027.045.027.262-.129.702z"/>
+    </svg>
+  </a>
+</body>
+</html>

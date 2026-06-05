@@ -12,6 +12,97 @@
   <meta property="og:url" content="https://alankritbyrak.com" />
   <meta property="og:image" content="https://alankritbyrak.com/images/og-image-placeholder.jpg" />
   <link rel="stylesheet" href="./src/css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css"/>
+  <style>
+    .hero-slideshow {
+      position: relative;
+      width: 100%;
+      height: 88vh;
+      overflow: hidden;
+      background: #000;
+    }
+    @media (max-width: 768px) {
+      .hero-slideshow {
+        height: 60vh;
+      }
+    }
+    .slides-wrapper {
+      position: relative;
+      width: 100%;
+      height: 100%;
+    }
+    .slide-item {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      z-index: 1;
+      transition: opacity 0.6s ease;
+    }
+    .slide-item.active {
+      opacity: 1;
+      z-index: 2;
+    }
+    .slide-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+    }
+    .slide-nav-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.35);
+      color: #fff;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 10;
+      transition: background 0.2s, transform 0.2s;
+    }
+    .slide-nav-btn:hover {
+      background: rgba(0, 0, 0, 0.7);
+    }
+    .slide-nav-btn:active {
+      transform: translateY(-50%) scale(0.95);
+    }
+    .prev-btn {
+      left: 24px;
+    }
+    .next-btn {
+      right: 24px;
+    }
+    .slide-dots {
+      position: absolute;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 10px;
+      z-index: 10;
+    }
+    .slide-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      border: 1px solid #fff;
+      background: transparent;
+      cursor: pointer;
+      padding: 0;
+      transition: background-color 0.2s;
+    }
+    .slide-dot.active {
+      background: #fff;
+    }
+  </style>
 </head>
 <body>
   <!-- Strict Flat Trust Bar -->
@@ -32,6 +123,7 @@
       <nav class="nav-links">
         <a href="/" class="active">Home</a>
         <a href="/shop.html">Shop Collection</a>
+        <a href="/make-to-order.html">Make to Order</a>
       </nav>
       <div class="nav-links" style="position: relative;">
         <a href="/account.html" id="accountLink">Account</a>
@@ -70,33 +162,35 @@
   </div>
 
   <main>
-    <!-- Redesigned Dynamic Split 2-Column Hero -->
-    <section class="hero-split">
-      <div class="hero-left">
-        <span class="eyebrow">Solid 9K Gold Collection</span>
-        <h1>Quiet Luxury, <br><span class="italic">Everyday Wear.</span></h1>
-        <p>
-          Solid 9K gold jewellery, ethically crafted and transparently priced directly from the manufacturer. Because true elegance never fades.
-        </p>
-        <div class="flex gap-4">
-          <a href="/shop.html" class="btn">Shop 9K Gold</a>
-          <a href="/shop.html" class="btn btn-outline" style="border-color: white; color: white;">Explore All</a>
+    <div id="heroContainer">
+      <!-- Redesigned Dynamic Split 2-Column Hero -->
+      <section class="hero-split">
+        <div class="hero-left">
+          <span class="eyebrow" data-aos="fade-up" data-aos-delay="100">Solid 9K Gold Collection</span>
+          <h1 data-aos="fade-up" data-aos-delay="200">Quiet Luxury, <br><span class="italic">Everyday Wear.</span></h1>
+          <p data-aos="fade-up" data-aos-delay="300">
+            Solid 9K gold jewellery, ethically crafted and transparently priced directly from the manufacturer. Because true elegance never fades.
+          </p>
+          <div class="flex gap-4" data-aos="fade-up" data-aos-delay="400">
+            <a href="/shop.html" class="btn">Shop 9K Gold</a>
+            <a href="/shop.html" class="btn btn-outline" style="border-color: white; color: white;">Explore All</a>
+          </div>
         </div>
-      </div>
-      <div class="hero-right">
-        <img src="https://images.unsplash.com/photo-1599643478514-4a48404eb585?q=80&w=2500&auto=format&fit=crop" alt="Elegant Gold Jewellery" />
-      </div>
-    </section>
+        <div class="hero-right" data-aos="fade-in" data-aos-delay="300">
+          <img src="https://images.unsplash.com/photo-1599643478514-4a48404eb585?q=80&w=2500&auto=format&fit=crop" alt="Elegant Gold Jewellery" />
+        </div>
+      </section>
+    </div>
 
     <!-- Refined Features Section -->
     <section class="container my-24">
       <div class="features-grid">
-        <div>
+        <div data-aos="fade-up" data-aos-delay="0">
           <div class="feature-icon">✦</div>
           <h3 class="serif text-xl mb-2">Solid 9K Gold</h3>
           <p class="text-sm text-muted">Never plated or vermeil. Built for daily wear, water-resistant, and sweat-proof.</p>
         </div>
-        <div>
+        <div data-aos="fade-up" data-aos-delay="100">
           <div class="feature-icon">✨</div>
           <h3 class="serif text-xl mb-2">Ethically Crafted</h3>
           <p class="text-sm text-muted">Designed and manufactured directly in our Coimbatore studio, ensuring fair wages and impeccable quality.</p>
@@ -106,7 +200,7 @@
 
     <!-- Editorial Bestsellers Section -->
     <section class="container my-24">
-      <div class="flex justify-between items-center mb-12">
+      <div class="flex justify-between items-center mb-12" data-aos="fade-up">
         <div>
           <h2 class="text-3xl serif mb-2">Curated Signatures</h2>
           <p class="text-sm text-muted">The pieces our community loves most.</p>
@@ -116,6 +210,33 @@
       
       <div class="product-grid" id="bestsellerGrid">
         <!-- populated by JS -->
+      </div>
+    </section>
+
+    <!-- Customer Reviews Section -->
+    <section class="container my-24" data-aos="fade-up">
+      <h2 class="text-3xl serif italic text-center mb-12">What Our Customers Say</h2>
+      <div class="reviews-grid">
+        <div class="review-card" data-aos="fade-up" data-aos-delay="0">
+          <div class="stars mb-4">★★★★★</div>
+          <p class="review-text">"The quality is unlike anything I expected at this price point. My arc drop earrings haven't tarnished once in 3 months of daily wear."</p>
+          <p class="review-author">Priya S. <span class="text-muted">— Chennai</span></p>
+        </div>
+        <div class="review-card" data-aos="fade-up" data-aos-delay="100">
+          <div class="stars mb-4">★★★★★</div>
+          <p class="review-text">"Finally a brand that's honest about pricing. I could see exactly what I was paying for. Ordered the orbit pendant and it arrived beautifully packaged."</p>
+          <p class="review-author">Meera R. <span class="text-muted">— Bangalore</span></p>
+        </div>
+        <div class="review-card" data-aos="fade-up" data-aos-delay="200">
+          <div class="stars mb-4">★★★★★</div>
+          <p class="review-text">"Bought the contour cuff as a gift. The hallmark certificate made it feel genuinely premium. Will be ordering again."</p>
+          <p class="review-author">Divya K. <span class="text-muted">— Mumbai</span></p>
+        </div>
+        <div class="review-card" data-aos="fade-up" data-aos-delay="300">
+          <div class="stars mb-4">★★★★★</div>
+          <p class="review-text">"The stackable rings set is perfect for everyday wear. Solid, minimal, exactly as described. Fast shipping too."</p>
+          <p class="review-author">Ananya T. <span class="text-muted">— Coimbatore</span></p>
+        </div>
       </div>
     </section>
   </main>
@@ -130,7 +251,8 @@
         <a href="/shop.html">Shop</a>
         <a href="/about.html">About</a>
         <a href="/contact.html">Contact Us</a>
-        <a href="/admin/login.html">Admin Portal</a>
+        <a href="/size-guide.html">Size Guide</a>
+        <a href="/care-guide.html">Care Guide</a>
       </div>
       <div class="text-right" style="font-size: 11px; letter-spacing: 0.1em; color: rgba(255,255,255,0.4);">
         COIMBATORE, INDIA &copy; 2026
@@ -180,14 +302,14 @@
     if (products.length === 0) {
       grid.innerHTML = '<p class="text-muted col-span-full">Products are currently being updated.</p>';
     } else {
-      products.forEach(product => {
+      products.forEach((product, index) => {
         const pricing = GoldEngine.calculatePrice(product);
         const goldType = product.goldType || product.type || '9K';
         const weightGrams = product.weightGrams || product.weight || 0;
         const category = product.category || 'Jewellery';
         
         const cardHTML = `
-          <a href="/product.html?id=${product.id}" class="product-card">
+          <a href="/product.html?id=${product.id}" class="product-card" data-aos="fade-up" data-aos-delay="${(index % 4) * 100}">
             <div class="product-image-wrap">
               <span class="badge">${goldType.toUpperCase()} Gold</span>
               <img src="${product.images && product.images.length > 0 ? product.images[0] : (product.imageUrl || product.image || 'https://images.unsplash.com/photo-1611591437281-460bfbe1220a?auto=format&fit=crop&q=80&w=600')}" alt="${product.name}" loading="lazy">
@@ -213,6 +335,147 @@
         document.body.style.overflow = mobileMenuOverlay.classList.contains('active') ? 'hidden' : '';
       });
     }
+
+    // Dynamic Hero Slideshow Logic
+    async function initDynamicHero() {
+      const heroContainer = document.getElementById('heroContainer');
+      const API_URL = (window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1')
+        ? 'https://alankrit-backend-production.up.railway.app/api'
+        : 'http://localhost:3001/api';
+
+      try {
+        const res = await fetch(`${API_URL}/heroes`);
+        const result = await res.json();
+        
+        if (result.success && result.data && result.data.length > 0) {
+          const activeBanners = result.data.sort((a, b) => a.order - b.order);
+          
+          let slidesHtml = '';
+          let dotsHtml = '';
+          
+          activeBanners.forEach((banner, index) => {
+            slidesHtml += `
+              <div class="slide-item ${index === 0 ? 'active' : ''}" data-index="${index}">
+                <img src="${banner.imageUrl}" alt="Hero Banner ${index + 1}">
+              </div>
+            `;
+            dotsHtml += `
+              <button class="slide-dot ${index === 0 ? 'active' : ''}" data-index="${index}" aria-label="Go to slide ${index + 1}"></button>
+            `;
+          });
+          
+          heroContainer.innerHTML = `
+            <div class="hero-slideshow">
+              <div class="slides-wrapper">
+                ${slidesHtml}
+              </div>
+              <button class="slide-nav-btn prev-btn" aria-label="Previous Slide">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M15 19l-7-7 7-7" /></svg>
+              </button>
+              <button class="slide-nav-btn next-btn" aria-label="Next Slide">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 5l7 7-7 7" /></svg>
+              </button>
+              <div class="slide-dots">
+                ${dotsHtml}
+              </div>
+            </div>
+          `;
+          
+          setupSlideshowLogic(activeBanners.length);
+        }
+      } catch (err) {
+        console.error('Failed to load dynamic hero banners, using static fallback:', err);
+      }
+    }
+
+    function setupSlideshowLogic(slidesCount) {
+      let currentSlide = 0;
+      let slideInterval;
+      
+      const slideshowEl = document.querySelector('.hero-slideshow');
+      const slides = document.querySelectorAll('.slide-item');
+      const dots = document.querySelectorAll('.slide-dot');
+      
+      function showSlide(index) {
+        if (slides.length === 0 || dots.length === 0) return;
+        slides.forEach(slide => slide.classList.remove('active'));
+        dots.forEach(dot => dot.classList.remove('active'));
+        
+        currentSlide = (index + slidesCount) % slidesCount;
+        
+        slides[currentSlide].classList.add('active');
+        dots[currentSlide].classList.add('active');
+      }
+      
+      function nextSlide() {
+        showSlide(currentSlide + 1);
+      }
+      
+      function prevSlide() {
+        showSlide(currentSlide - 1);
+      }
+      
+      // Start loop
+      slideInterval = setInterval(nextSlide, 5000);
+      
+      // Hover Pause
+      slideshowEl.addEventListener('mouseenter', () => clearInterval(slideInterval));
+      slideshowEl.addEventListener('mouseleave', () => {
+        clearInterval(slideInterval);
+        slideInterval = setInterval(nextSlide, 5000);
+      });
+      
+      // Dots click
+      dots.forEach(dot => {
+        dot.addEventListener('click', (e) => {
+          const index = parseInt(e.target.getAttribute('data-index'), 10);
+          showSlide(index);
+        });
+      });
+      
+      // Arrows click
+      const prevBtn = document.querySelector('.prev-btn');
+      const nextBtn = document.querySelector('.next-btn');
+      if (prevBtn) prevBtn.addEventListener('click', prevSlide);
+      if (nextBtn) nextBtn.addEventListener('click', nextSlide);
+      
+      // Swipe gestures
+      let touchStartX = 0;
+      let touchEndX = 0;
+      
+      slideshowEl.addEventListener('touchstart', (e) => {
+        touchStartX = e.changedTouches[0].screenX;
+      }, { passive: true });
+      
+      slideshowEl.addEventListener('touchend', (e) => {
+        touchEndX = e.changedTouches[0].screenX;
+        if (touchStartX - touchEndX > 50) {
+          nextSlide();
+        } else if (touchEndX - touchStartX > 50) {
+          prevSlide();
+        }
+      }, { passive: true });
+    }
+
+    // Load dynamic hero on boot
+    initDynamicHero();
   </script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
+  <script>
+    AOS.init({
+      duration: 700,
+      easing: 'ease-out-quart',
+      once: true,
+      offset: 60
+    });
+  </script>
+
+  <!-- Floating WhatsApp Button -->
+  <a href="https://wa.me/919150873583" class="whatsapp-float" target="_blank" rel="noopener">
+    <span class="whatsapp-tooltip">Chat with us</span>
+    <svg viewBox="0 0 24 24" width="24" height="24">
+      <path fill="currentColor" d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.436 2.5 1.173 3.477-.07.41-.334 1.947-.367 2.138-.035.201.077.291.242.181.15-.099 1.62-.976 1.996-1.129 1.144.53 2.115.703 2.723.703 3.183 0 5.768-2.587 5.769-5.767 0-3.18-2.587-5.768-5.768-5.768zm3.626 8.351c-.156.44-.794.8-1.121.848-.316.047-.643.085-2.029-.465-1.776-.704-2.873-2.507-2.961-2.624-.088-.117-.714-.949-.714-1.805 0-.856.449-1.272.609-1.436.16-.165.352-.206.47-.206.117 0 .235.002.336.007.106.005.249-.04.391.297.146.35.498 1.208.54 1.294.043.086.064.186.007.3-.058.115-.088.187-.174.288-.087.101-.184.225-.262.307-.087.092-.178.192-.077.365.101.172.449.739.963 1.196.662.589 1.22.771 1.392.857.172.086.273.072.336-.002.063-.075.271-.316.343-.424.072-.108.144-.09.243-.054.1.036.634.298.742.353.108.054.18.082.207.127.027.045.027.262-.129.702z"/>
+    </svg>
+  </a>
 </body>
 </html>

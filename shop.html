@@ -12,6 +12,7 @@
   <meta property="og:image" content="https://alankritbyrak.com/images/og-image-placeholder.jpg" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="stylesheet" href="./src/css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css"/>
 </head>
 <body>
   <!-- Strict Flat Trust Bar -->
@@ -32,6 +33,7 @@
       <nav class="nav-links">
         <a href="/">Home</a>
         <a href="/shop.html" class="active">Shop Collection</a>
+        <a href="/make-to-order.html">Make to Order</a>
       </nav>
       <div class="nav-links" style="position: relative;">
         <a href="/account.html" id="accountLink">Account</a>
@@ -62,6 +64,7 @@
     <div class="mobile-menu-inner">
       <a href="/">Home</a>
       <a href="/shop.html">Shop Collection</a>
+      <a href="/make-to-order.html">Make to Order</a>
       <a href="/about.html">About</a>
       <a href="/contact.html">Contact Us</a>
       <a href="/account.html">Account</a>
@@ -70,7 +73,7 @@
   </div>
 
   <main class="container my-16">
-    <div class="flex justify-between items-end mb-12">
+    <div class="flex justify-between items-end mb-12" data-aos="fade-up">
       <div>
         <h1 class="text-4xl serif mb-2">Our Collection</h1>
         <p class="text-sm text-muted">Solid 9K gold pieces, crafted for everyday wear.</p>
@@ -78,7 +81,7 @@
     </div>
     
     <div class="flex gap-12 flex-col md:flex-row">
-      <aside style="width: 240px; flex-shrink: 0;">
+      <aside style="width: 240px; flex-shrink: 0;" data-aos="fade-right">
         <div class="glass" style="padding:var(--spacing-6); border-radius:var(--radius-md); position:sticky; top:120px;">
           <h3 class="text-xs uppercase tracking-widest mb-6 font-medium">Refine By</h3>
           <div class="mb-6" id="categoryFilterContainer">
@@ -110,7 +113,8 @@
         <a href="/shop.html">Shop</a>
         <a href="/about.html">About</a>
         <a href="/contact.html">Contact Us</a>
-        <a href="/admin/login.html">Admin Portal</a>
+        <a href="/size-guide.html">Size Guide</a>
+        <a href="/care-guide.html">Care Guide</a>
       </div>
       <div class="text-right" style="font-size: 11px; letter-spacing: 0.1em; color: rgba(255,255,255,0.4);">
         COIMBATORE, INDIA &copy; 2026
@@ -168,7 +172,7 @@
         grid.innerHTML = '<p class="text-muted col-span-full py-12 text-center border" style="border-radius:var(--radius-md); border-color:var(--color-border)">No pieces match your selection.</p>';
         return;
       }
-      products.forEach(product => {
+      products.forEach((product, index) => {
         const pricing = GoldEngine.calculatePrice(product);
         const isOutOfStock = product.stockQuantity === 0 && !product.madeToOrder;
         
@@ -177,9 +181,9 @@
         const goldType = product.goldType || product.type || '9K';
         const weightGrams = product.weightGrams || product.weight || 0;
         const category = product.category || 'Jewellery';
-
+ 
         const cardHTML = `
-          <a href="/product.html?id=${product.id}" class="product-card" style="${isOutOfStock ? 'opacity:0.65; pointer-events:none;' : ''}">
+          <a href="/product.html?id=${product.id}" class="product-card" data-aos="fade-up" data-aos-delay="${(index % 3) * 100}" style="${isOutOfStock ? 'opacity:0.65; pointer-events:none;' : ''}">
             <div class="product-image-wrap">
               <span class="badge uppercase">${goldType.toUpperCase()} Gold</span>
               ${isOutOfStock ? `<div style="position:absolute;inset:0;background:rgba(255,255,255,0.65);display:flex;align-items:center;justify-content:center;z-index:20;"><span style="color:var(--color-white);font-size:10px;letter-spacing:0.15em;font-weight:600;background:var(--color-charcoal);padding:6px 14px;border-radius:0px;">OUT OF STOCK</span></div>` : ''}
@@ -250,5 +254,22 @@
       });
     }
   </script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
+  <script>
+    AOS.init({
+      duration: 700,
+      easing: 'ease-out-quart',
+      once: true,
+      offset: 60
+    });
+  </script>
+
+  <!-- Floating WhatsApp Button -->
+  <a href="https://wa.me/919150873583" class="whatsapp-float" target="_blank" rel="noopener">
+    <span class="whatsapp-tooltip">Chat with us</span>
+    <svg viewBox="0 0 24 24" width="24" height="24">
+      <path fill="currentColor" d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.436 2.5 1.173 3.477-.07.41-.334 1.947-.367 2.138-.035.201.077.291.242.181.15-.099 1.62-.976 1.996-1.129 1.144.53 2.115.703 2.723.703 3.183 0 5.768-2.587 5.769-5.767 0-3.18-2.587-5.768-5.768-5.768zm3.626 8.351c-.156.44-.794.8-1.121.848-.316.047-.643.085-2.029-.465-1.776-.704-2.873-2.507-2.961-2.624-.088-.117-.714-.949-.714-1.805 0-.856.449-1.272.609-1.436.16-.165.352-.206.47-.206.117 0 .235.002.336.007.106.005.249-.04.391.297.146.35.498 1.208.54 1.294.043.086.064.186.007.3-.058.115-.088.187-.174.288-.087.101-.184.225-.262.307-.087.092-.178.192-.077.365.101.172.449.739.963 1.196.662.589 1.22.771 1.392.857.172.086.273.072.336-.002.063-.075.271-.316.343-.424.072-.108.144-.09.243-.054.1.036.634.298.742.353.108.054.18.082.207.127.027.045.027.262-.129.702z"/>
+    </svg>
+  </a>
 </body>
 </html>

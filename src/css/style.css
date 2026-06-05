@@ -420,8 +420,9 @@ header {
 }
 
 .product-price {
-  font-family: var(--font-serif);
-  font-size: 18px;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 500;
   color: var(--color-charcoal);
   margin-top: 2px;
 }
@@ -525,6 +526,10 @@ footer {
   background: var(--color-white);
   box-shadow: none;
   border-left: 1px solid var(--color-border);
+}
+
+.mobile-menu-overlay {
+  display: none;
 }
 
 /* Mobile Overrides and Responsiveness */
@@ -762,5 +767,111 @@ footer {
   35% { opacity: 0; transform: translateY(-100%); }
   100% { opacity: 0; }
 }
+
+/* Homepage Customer Reviews */
+.reviews-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--spacing-8);
+}
+@media (max-width: 768px) {
+  .reviews-grid {
+    grid-template-columns: 1fr;
+    gap: var(--spacing-6);
+  }
+}
+.review-card {
+  background: var(--color-white);
+  border: 1px solid var(--color-border);
+  padding: var(--spacing-8);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border-radius: var(--radius-sm);
+  transition: all 0.3s ease;
+}
+.review-card:hover {
+  border-color: var(--color-charcoal);
+}
+.review-card .stars {
+  font-size: 14px;
+  letter-spacing: 0.15em;
+  color: var(--color-charcoal);
+}
+.review-card .review-text {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--color-charcoal);
+  margin-bottom: var(--spacing-6);
+}
+.review-card .review-author {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #6B6B6B;
+}
+
+/* Floating WhatsApp Button */
+.whatsapp-float {
+  position: fixed;
+  bottom: 30px;
+  right: 30px;
+  width: 52px;
+  height: 52px;
+  background-color: var(--color-charcoal);
+  color: var(--color-white);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  z-index: 9999;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  cursor: pointer;
+}
+.whatsapp-float:hover {
+  width: 56px;
+  height: 56px;
+  bottom: 28px;
+  right: 28px;
+  background-color: #0D0D0D;
+  color: var(--color-white);
+}
+.whatsapp-float svg {
+  width: 24px;
+  height: 24px;
+  fill: currentColor;
+  transition: transform 0.3s ease;
+}
+.whatsapp-float:hover svg {
+  transform: scale(1.1);
+}
+.whatsapp-tooltip {
+  position: absolute;
+  right: 100%;
+  margin-right: 12px;
+  background-color: var(--color-charcoal);
+  color: var(--color-white);
+  padding: 6px 12px;
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s ease, visibility 0.3s ease;
+  pointer-events: none;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+.whatsapp-float:hover .whatsapp-tooltip {
+  opacity: 1;
+  visibility: visible;
+}
+
 
 
